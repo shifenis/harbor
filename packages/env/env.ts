@@ -10,7 +10,10 @@ function buildRuntimeEnv<T extends EnvShape>(shape: T) {
 	>;
 }
 
+const ENV_VALUES = ["development", "test", "production"] as const;
+
 const server = {
+	NODE_ENV: z.enum(ENV_VALUES).default("development"),
 	PORT: z.coerce.number().default(3001),
 	DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
 	DATABASE_SSL: z
@@ -24,8 +27,10 @@ export const backendEnv = createEnv({
 	runtimeEnv: buildRuntimeEnv(server)
 });
 
+// NB: Devono sempre iniziare per `CLIENT`
 const client = {
-	CLIENT_PORT: z.coerce.number().default(3000)
+	CLIENT_PORT: z.coerce.number().default(3000),
+	CLIENT_NODE_ENV: z.enum(ENV_VALUES).default("development")
 } satisfies EnvShape;
 
 export const frontendEnv = createEnv({

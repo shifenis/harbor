@@ -38,7 +38,8 @@
     },
     "backend#start:dev": {
       "cache": false,
-      "persistent": true
+      "persistent": true,
+      "interruptible": true
     }
   }
 }

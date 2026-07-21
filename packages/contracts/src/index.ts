@@ -4,7 +4,7 @@ export {
   authSessionSchema,
   signInEmailResponseSchema,
   logoutResponseSchema,
-} from './auth';
+} from './auth.ts';
 
 export type {
   SignInEmailInput,
@@ -12,4 +12,4 @@ export type {
   AuthSession,
   SignInEmailResponse,
   LogoutResponse,
-} from './auth';
+} from './auth.ts';

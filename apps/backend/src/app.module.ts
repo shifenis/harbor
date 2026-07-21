@@ -4,10 +4,12 @@ import { AppService } from './app.service';
 import { DatabaseModule } from "./database/database.module";
 import { OrganizationsModule } from "./organizations/organizations.module";
 import { AuthModule } from "./auth/auth.module";
+import { InternalModule } from "../internal/internal.module";
 
 @Module({
   imports: [
     AuthModule,
+    InternalModule,
     DatabaseModule,
     OrganizationsModule,
   ],
