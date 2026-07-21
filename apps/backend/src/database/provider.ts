@@ -7,14 +7,16 @@ import { AppDatabase } from './types';
 
 export const DATABASE = Symbol('DATABASE');
 
-export const databaseProvider: FactoryProvider<AppDatabase> = {
-  provide: DATABASE,
-  useFactory: (): AppDatabase => {
-    const pool = new Pool({
-      connectionString: backendEnv.DATABASE_URL,
-      ssl: backendEnv.DATABASE_SSL ? { rejectUnauthorized: false } : undefined,
-    });
+const pool = new Pool({
+  connectionString: backendEnv.DATABASE_URL,
+  ssl: backendEnv.DATABASE_SSL ? { rejectUnauthorized: false } : undefined,
+});
 
-    return drizzle(pool, { schema });
-  },
+export const db: AppDatabase = drizzle(pool, { schema });
+
+const databaseProvider: FactoryProvider<AppDatabase> = {
+  provide: DATABASE,
+  useFactory: (): AppDatabase => db,
 };
+
+export { pool, databaseProvider };

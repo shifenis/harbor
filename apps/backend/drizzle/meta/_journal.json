@@ -8,6 +8,13 @@
       "when": 1784629218615,
       "tag": "0000_abandoned_stone_men",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1784640654557,
+      "tag": "0001_ambiguous_edwin_jarvis",
+      "breakpoints": true
     }
   ]
 }
