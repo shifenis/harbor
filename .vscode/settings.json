@@ -1,5 +1,8 @@
 {
   "json.schemaDownload.trustedDomains": {
     "https://turborepo.dev/schema.json": true
+  },
+  "chat.tools.terminal.autoApprove": {
+    "pnpm": true
   }
 }

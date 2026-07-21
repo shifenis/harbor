@@ -2,6 +2,9 @@ packages:
   - apps/*
   - packages/*
 
+overrides:
+  typescript: 5.9.2
+
 allowBuilds:
   esbuild: true
 
