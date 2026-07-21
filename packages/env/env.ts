@@ -13,7 +13,10 @@ function buildRuntimeEnv<T extends EnvShape>(shape: T) {
 const server = {
 	PORT: z.coerce.number().default(3001),
 	DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
-	DATABASE_SSL: z.coerce.boolean().default(false)
+	DATABASE_SSL: z
+		.enum(["true", "false"])
+		.default("false")
+		.transform((val) => val === "true")
 } satisfies EnvShape;
 
 export const backendEnv = createEnv({
@@ -22,12 +25,11 @@ export const backendEnv = createEnv({
 });
 
 const client = {
-	CLIENT_PORT: z.coerce.number().default(3000),
+	CLIENT_PORT: z.coerce.number().default(3000)
 } satisfies EnvShape;
 
-
 export const frontendEnv = createEnv({
-  clientPrefix: "CLIENT_",
-  client,
-  runtimeEnv: buildRuntimeEnv(client)
+	clientPrefix: "CLIENT_",
+	client,
+	runtimeEnv: buildRuntimeEnv(client)
 });
