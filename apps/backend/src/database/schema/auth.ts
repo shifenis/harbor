@@ -7,7 +7,7 @@ import {
   timestamp,
 } from 'drizzle-orm/pg-core';
 
-export const appUserTypeEnum = pgEnum('app_user_type', ['consultee', 'client']);
+export const appUserTypeEnum = pgEnum('app_user_type', ['consuleee', 'client']);
 
 export const users = pgTable(
   'users',

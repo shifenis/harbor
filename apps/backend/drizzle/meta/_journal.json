@@ -15,6 +15,13 @@
       "when": 1784640654557,
       "tag": "0001_ambiguous_edwin_jarvis",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1784648528229,
+      "tag": "0002_supreme_karma",
+      "breakpoints": true
     }
   ]
 }

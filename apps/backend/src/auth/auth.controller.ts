@@ -1,4 +1,13 @@
-import { Controller, Get, Inject, Post, Req, Body, Res } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Inject,
+  Post,
+  Req,
+  Body,
+  Res,
+  HttpStatus,
+} from '@nestjs/common';
 import type { Response, Request } from 'express';
 import { AuthService } from './auth.service';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
@@ -10,12 +19,19 @@ export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @Post('sign-in/email')
-  signIn(
+  public async signIn(
     @Body(new ZodValidationPipe(signInEmailSchema)) body: SignInEmailInput,
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ): Promise<SignInEmailResponse> {
-    return this.authService.signIn(body, req);
+    const { rawResponse, user } = await this.authService.signIn(body, req);
+
+    rawResponse.headers.forEach((value, key) => {
+      res.setHeader(key, value);
+    });
+
+    res.status(HttpStatus.OK).json(user);
+    return user;
   }
 
   @Post('logout')

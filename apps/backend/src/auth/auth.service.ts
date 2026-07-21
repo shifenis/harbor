@@ -7,11 +7,11 @@ import {
 import {
   SessionUser,
   type SignInEmailInput,
-  type SignInEmailResponse,
-  signInEmailResponseSchema,
+  signInEmailResponseSchema
 } from '@repo/contracts';
 
-import type { Request } from 'express';
+import { type Request } from 'express';
+import { auth } from './auth.config';
 import type { AuthInstance } from './auth.type';
 import { AUTH_INJECT_TOKEN } from './auth.type';
 
@@ -23,19 +23,25 @@ export class AuthService {
 
   public async signIn(body: SignInEmailInput, req: Request) {
     try {
-      await this.authConfig.api.signInEmail({
-        body: {
-          email: body.email,
-          password: body.password,
-        },
-        headers: req.headers as Record<string, string>,
-        returnHeaders: true,
-        asResponse: true,
-        returnStatus: true,
-      });
-      const response: SignInEmailResponse = {};
+      const rawResponse: Response = await this.authConfig.api
+        .signInEmail({
+          body: {
+            email: body.email,
+            password: body.password,
+          },
+          headers: req.headers as Record<string, string>,
+          returnHeaders: true,
+          returnStatus: true,
+          asResponse: true,
+        })
+        .then((res) => res.json());
 
-      return signInEmailResponseSchema.parse(response);
+      const user = signInEmailResponseSchema.parse(rawResponse);
+
+      return {
+        user,
+        rawResponse,
+      };
     } catch (error) {
       throw new InternalServerErrorException(error);
     }
