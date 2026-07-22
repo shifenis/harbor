@@ -1,21 +1,21 @@
 import {
+  Body,
   Controller,
   Get,
-  Inject,
-  Post,
-  Req,
-  Body,
-  Res,
   HttpStatus,
   Logger,
+  Post,
+  Req,
+  Res,
 } from '@nestjs/common';
-import type { Response, Request } from 'express';
-import { AuthService } from './auth.service';
-import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
-import { signInEmailSchema } from '@repo/contracts';
 import type { SignInEmailInput, SignInEmailResponse } from '@repo/contracts';
+import { signInEmailSchema } from '@repo/contracts';
+import type { Request, Response } from 'express';
 import { Authenticated } from '../../common/decorators/authenticated.decorator';
-import { CurrentUser } from "../../common/decorators/current-user.decorator";
+import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
+import { AuthService } from './services/auth.service';
+import { type User } from 'better-auth';
 
 @Controller('auth')
 export class AuthController {
@@ -45,8 +45,25 @@ export class AuthController {
 
   @Get('me')
   @Authenticated()
-  me(@Req() req: Request, @CurrentUser() user: any) {
-    Logger.debug(`Current user: ${JSON.stringify(user)}`);
-    return this.authService.me(req);
+  public async me(
+    @Req() req: Request,
+    @Res() res: Response,
+    @CurrentUser() user: User,
+  ) {
+    return this.authService.me(user.id);
+  }
+
+  @Get('jwks')
+  public async getJwks(@Res() response: Response) {
+    try {
+      const jwks = await this.authService.getJwks();
+      response.status(HttpStatus.OK).json(jwks);
+    } catch (error: Error | any) {
+      Logger.error('Failed to get JWKS', error);
+      response.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
+        message: 'Failed to get JWKS',
+        error: error.message,
+      });
+    }
   }
 }

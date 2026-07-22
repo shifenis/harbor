@@ -10,7 +10,7 @@ export type SignInEmailInput = z.infer<typeof signInEmailSchema>;
 export const sessionUserSchema = z.object({
 	id: z.string(),
 	email: z.email(),
-	name: z.string().nullable(),
+	name: z.string().nullable()
 });
 
 export type SessionUser = z.infer<typeof sessionUserSchema>;
@@ -27,7 +27,7 @@ export type AuthSession = z.infer<typeof authSessionSchema>;
 
 export const signInEmailResponseSchema = z.object({
 	user: sessionUserSchema,
-  token: z.jwt()
+	token: z.jwt()
 });
 
 export type SignInEmailResponse = z.infer<typeof signInEmailResponseSchema>;
@@ -37,3 +37,21 @@ export const logoutResponseSchema = z.object({
 });
 
 export type LogoutResponse = z.infer<typeof logoutResponseSchema>;
+
+export const jwkSchema = z.object({
+	kty: z.string(),
+	kid: z.string(),
+	crv: z.string().optional(),
+	alg: z.string().optional(),
+	use: z.string().optional(),
+	x: z.string().optional(),
+	y: z.string().optional(),
+	n: z.string().optional(),
+	e: z.string().optional()
+});
+
+export const jwksResponseSchema = z.object({
+	keys: z.array(jwkSchema)
+});
+
+export type JwksResponse = z.infer<typeof jwksResponseSchema>;

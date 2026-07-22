@@ -1,5 +1,5 @@
 import { applyDecorators, SetMetadata, UseGuards } from "@nestjs/common";
-import { JwtGuard } from "../guards/jwt.guard";
+import { JwtGuard } from "../../src/auth/guards/jwt.guard";
 
 export const Authenticated = () => {
   return applyDecorators(

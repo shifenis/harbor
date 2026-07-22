@@ -1,11 +1,14 @@
 import { Module } from '@nestjs/common';
 import { auth } from './auth.config';
-import { AuthService } from './auth.service';
+import { AuthService } from './services/auth.service';
 import { AuthController } from './auth.controller';
-import { AUTH_INJECT_TOKEN } from "./auth.type";
+import { AUTH_INJECT_TOKEN } from './auth.type';
+import { KeysService } from './services/keys.service';
+import { JwtGuard } from './guards/jwt.guard';
+import { DatabaseModule } from '../database/database.module';
 
 @Module({
-  imports: [],
+  imports: [DatabaseModule],
   controllers: [AuthController],
   providers: [
     {
@@ -13,7 +16,9 @@ import { AUTH_INJECT_TOKEN } from "./auth.type";
       useValue: auth,
     },
     AuthService,
+    KeysService,
+    JwtGuard,
   ],
-  exports: [AUTH_INJECT_TOKEN, AuthService],
+  exports: [AUTH_INJECT_TOKEN, AuthService, JwtGuard],
 })
 export class AuthModule {}
