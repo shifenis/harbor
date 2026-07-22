@@ -2,6 +2,7 @@ import {
   CanActivate,
   ExecutionContext,
   Injectable,
+  Logger,
   UnauthorizedException,
 } from '@nestjs/common';
 import { backendEnv } from '@repo/env';
@@ -27,6 +28,7 @@ export class JwtGuard implements CanActivate {
       request.user = payload;
       return true;
     } catch (error) {
+      Logger.error('JWT verification failed:', error);
       throw new UnauthorizedException('Invalid token');
     }
   }

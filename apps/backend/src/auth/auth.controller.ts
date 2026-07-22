@@ -7,12 +7,15 @@ import {
   Body,
   Res,
   HttpStatus,
+  Logger,
 } from '@nestjs/common';
 import type { Response, Request } from 'express';
 import { AuthService } from './auth.service';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import { signInEmailSchema } from '@repo/contracts';
 import type { SignInEmailInput, SignInEmailResponse } from '@repo/contracts';
+import { Authenticated } from '../../common/decorators/authenticated.decorator';
+import { CurrentUser } from "../../common/decorators/current-user.decorator";
 
 @Controller('auth')
 export class AuthController {
@@ -41,7 +44,9 @@ export class AuthController {
   }
 
   @Get('me')
-  me(@Req() req: Request) {
+  @Authenticated()
+  me(@Req() req: Request, @CurrentUser() user: any) {
+    Logger.debug(`Current user: ${JSON.stringify(user)}`);
     return this.authService.me(req);
   }
 }
