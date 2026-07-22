@@ -18,8 +18,6 @@ import { KeysService } from './keys.service';
 import { User } from 'better-auth';
 import { type AppDatabase } from '../../database/types';
 import { DATABASE } from '../../database/provider';
-import { eq } from 'drizzle-orm';
-import { appUsers, users } from '../../database/schema';
 
 type GetSessionOptions = NonNullable<
   Parameters<AuthInstance['api']['getSession']>[0]
@@ -35,59 +33,83 @@ export class AuthService {
   ) {}
 
   public async signIn(body: SignInEmailInput, req: Request) {
-    const signInResponse = await this.authConfig.api.signInEmail({
-      body: {
-        email: body.email,
-        password: body.password,
-      },
-      headers: req.headers as Record<string, string>,
-      returnHeaders: true,
-      returnStatus: true,
-      asResponse: true,
-    });
+    try {
+      const signInResponse = await this.authConfig.api.signInEmail({
+        body: {
+          email: body.email,
+          password: body.password,
+        },
+        headers: req.headers as Record<string, string>,
+        returnHeaders: true,
+        returnStatus: true,
+        asResponse: true,
+      });
 
-    const signInPayload = await signInResponse.json();
-
-    const mergedHeaders = new Headers(signInResponse.headers);
-    const cookieHeader = signInResponse.headers.get('set-cookie');
-
-    const sessionHeaders = {
-      ...Object.fromEntries(Object.entries(req.headers)),
-      cookie: cookieHeader ?? '',
-    };
-
-    const getSessionResponse = await this.getSession({
-      headers: sessionHeaders,
-    });
-    const token = getSessionResponse.headers.get('set-auth-jwt');
-
-    getSessionResponse.headers.forEach((value, key) => {
-      if (key.toLowerCase() === 'set-auth-jwt') {
-        mergedHeaders.set(key, value);
+      if (!signInResponse.ok) {
+        throw new UnauthorizedException();
       }
-    });
 
-    const response = {
-      ...signInPayload,
-      token: token,
-    };
+      const signInPayload = await signInResponse.json();
 
-    const {
-      success,
-      data: user,
-      error,
-    } = signInEmailResponseSchema.safeParse(response);
-    if (!success) {
-      Logger.error('Failed to parse sign-in response', error);
+      const mergedHeaders = new Headers(signInResponse.headers);
+      const cookieHeader = signInResponse.headers.get('set-cookie');
+
+      const sessionHeaders = {
+        ...Object.fromEntries(Object.entries(req.headers)),
+        cookie: cookieHeader ?? '',
+      };
+
+      const getSessionResponse = await this.getSession({
+        headers: sessionHeaders,
+      });
+      const token = getSessionResponse.headers.get('set-auth-jwt');
+      
+
+      getSessionResponse.headers.forEach((value, key) => {
+        if (key.toLowerCase() === 'set-auth-jwt') {
+          mergedHeaders.set(key, value);
+        }
+      });
+
+      const response = {
+        ...signInPayload,
+        token: token,
+      };
+
+      const {
+        success,
+        data: user,
+        error,
+      } = signInEmailResponseSchema.safeParse(response);
+      if (!success) {
+        Logger.error('Failed to parse sign-in response', error);
+        throw new InternalServerErrorException(
+          'Failed to parse sign-in response',
+        );
+      }
+
+      return {
+        user,
+        rawResponseHeaders: mergedHeaders,
+      };
+    } catch (error: any) {
+      Logger.error('Better Auth sign-in failed', {
+        name: error?.name,
+        message: error?.message,
+        cause: error?.cause,
+        body: error?.body,
+        status: error?.status,
+        statusCode: error?.statusCode,
+      });
+
+      if (error?.status === 401 || error?.statusCode === 401) {
+        throw new UnauthorizedException(error?.message ?? 'Invalid credentials');
+      }
+
       throw new InternalServerErrorException(
-        'Failed to parse sign-in response',
+        error?.message ?? 'Better Auth sign-in failed',
       );
     }
-
-    return {
-      user,
-      rawResponseHeaders: mergedHeaders,
-    };
   }
 
   public logout(req: Request) {
@@ -102,15 +124,41 @@ export class AuthService {
   public async me(userid: User['id']) {
     try {
       const user = await this.db.query.users.findFirst({
-        where: (userTable) => eq(userTable.id, userid),
+        where: {
+          id: userid,
+        },
         columns: {
           id: true,
           name: true,
         },
+        with: {
+          appUser: {
+            columns: {
+              type: true,
+            },
+          },
+        },
       });
+
+      if (!user) {
+        throw new UnauthorizedException('User not found');
+      }
+
+      if (!user.appUser) {
+        Logger.error('User is missing appUser profile', { userId: userid });
+        throw new InternalServerErrorException('User type is missing');
+      }
+
       return user;
     } catch (error) {
       Logger.error('Failed to fetch user', error);
+      if (
+        error instanceof UnauthorizedException ||
+        error instanceof InternalServerErrorException
+      ) {
+        throw error;
+      }
+
       throw new InternalServerErrorException('Failed to fetch user');
     }
   }

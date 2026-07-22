@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Put, Res } from '@nestjs/common';
+import { Body, Controller, Delete, Param, Put, Res } from '@nestjs/common';
 import type { Response } from 'express';
 import { z } from 'zod';
 import { InternalDevRoute } from '../common/decorators/dev-only.decorator';
@@ -17,6 +17,10 @@ const createUserSchema = signUpEmailSchema.and(
   }),
 );
 
+const deleteUserSchema = z.object({
+  userId: z.string().min(1),
+});
+
 type CreateUserRequest = z.infer<typeof createUserSchema>;
 @InternalDevRoute()
 @Controller('internal')
@@ -32,9 +36,15 @@ export class InternalController {
     return res.status(201).json(user);
   }
 
-  @Delete('delete-user')
-  async deleteUser(@Body('token') token: string, @Res() res: Response) {
-    await this.internalService.deleteUser(token);
-    return res.status(200).json({ message: 'User deleted successfully' });
+  @Delete('delete-user/:id')
+  async deleteUser(
+    @Res() res: Response,
+    @Param('id') userId: string,
+  ) {
+    const user = await this.internalService.deleteUser(userId);
+    return res.status(200).json({
+      message: 'User deleted successfully',
+      user,
+    });
   }
 }

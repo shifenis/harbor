@@ -1,4 +1,4 @@
-import { NodePgDatabase } from "drizzle-orm/node-postgres";
-import * as schema from "./schema";
+import { NodePgDatabase } from 'drizzle-orm/node-postgres';
+import { relations } from './schema/relations';
 
-export type AppDatabase = NodePgDatabase<typeof schema>;
+export type AppDatabase = NodePgDatabase<typeof relations>;

@@ -50,7 +50,8 @@ export class AuthController {
     @Res() res: Response,
     @CurrentUser() user: User,
   ) {
-    return this.authService.me(user.id);
+    const userData = await this.authService.me(user.id);
+    res.status(HttpStatus.OK).json(userData);
   }
 
   @Get('jwks')

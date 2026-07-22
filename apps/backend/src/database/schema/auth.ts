@@ -7,7 +7,7 @@ import {
   timestamp,
 } from 'drizzle-orm/pg-core';
 
-export const appUserTypeEnum = pgEnum('app_user_type', ['consuleee', 'client']);
+export const appUserTypeEnum = pgEnum('app_user_type', ['consulee', 'client']);
 
 export const users = pgTable(
   'users',
@@ -110,7 +110,7 @@ export const appUsers = pgTable(
     userId: text('user_id')
       .primaryKey()
       .references(() => users.id, { onDelete: 'cascade' }),
-    type: appUserTypeEnum('type').notNull(),
+    type: appUserTypeEnum('type').notNull().default('consulee'),
     displayName: text('display_name'),
     createdAt: timestamp('created_at', { withTimezone: true })
       .notNull()

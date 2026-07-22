@@ -2,28 +2,67 @@ import { drizzleAdapter } from '@better-auth/drizzle-adapter';
 import { betterAuth } from 'better-auth';
 import { bearer, jwt } from 'better-auth/plugins';
 import { db } from '../database/provider';
-import * as schema from '../database/schema';
-import * as relations from '../database/schema/relations';
-import { eq } from 'drizzle-orm';
+import * as tables from '../database/schema';
+import { relations } from '../database/schema/relations';
 import { backendEnv } from '@repo/env';
+import { appUsers } from '../database/schema';
+
+const schema = { ...tables, relations };
+const adapterSchema = {
+  ...schema,
+  user: tables.users,
+  session: tables.sessions,
+  account: tables.accounts,
+  verification: tables.verifications,
+  jwks: tables.jwks,
+};
+
+type AppUserType = 'consulee' | 'client';
+
+function resolveAppUserType(context: { path?: string } | null): AppUserType {
+  if (context?.path?.includes('/magic-link/verify')) {
+    return 'client';
+  }
+
+  return 'consulee';
+}
 
 export const auth = betterAuth({
   baseURL: backendEnv.BETTER_AUTH_URL,
   secret: backendEnv.BETTER_AUTH_SECRET,
+  schema,
   database: drizzleAdapter(db, {
-    schema: {
-      ...schema,
-      relations,
-      jwks: schema.jwks,
-      user: schema.users,
-      session: schema.sessions,
-      account: schema.accounts,
-      verification: schema.verifications,
-    },
     provider: 'pg',
+    schema: adapterSchema,
   }),
   emailAndPassword: {
     enabled: true,
+  },
+  databaseHooks: {
+    user: {
+      create: {
+        after: async (user, context) => {
+          const now = new Date();
+          const type = resolveAppUserType(context);
+
+          await db
+            .insert(appUsers)
+            .values({
+              userId: user.id,
+              type,
+              createdAt: now,
+              updatedAt: now,
+            })
+            .onConflictDoUpdate({
+              target: appUsers.userId,
+              set: {
+                type,
+                updatedAt: now,
+              },
+            });
+        },
+      },
+    },
   },
   user: {
     deleteUser: {
@@ -36,9 +75,8 @@ export const auth = betterAuth({
       jwt: {
         definePayload: async ({ user }) => {
           const appUser = await db.query.appUsers.findFirst({
-            where: (userTable) => eq(userTable.userId, user.id),
-            columns: {
-              type: true,
+            where: {
+              userId: user.id,
             },
           });
           return {

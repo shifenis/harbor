@@ -1,5 +1,4 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { eq } from 'drizzle-orm';
 import { DATABASE } from '../../database/provider';
 import { jwks } from '../../database/schema';
 import { type AppDatabase } from '../../database/types';
@@ -23,7 +22,9 @@ export class KeysService {
     }
 
     const result = await this.db.query.jwks.findFirst({
-      where: (jwk) => eq(jwk.id, kid),
+      where: {
+        id: kid,
+      },
     });
 
     if (!result) {

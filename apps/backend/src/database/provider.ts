@@ -2,7 +2,7 @@ import type { FactoryProvider } from '@nestjs/common';
 import { backendEnv } from '@repo/env';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
-import * as schema from './schema';
+import { relations } from './schema/relations';
 import { AppDatabase } from './types';
 
 export const DATABASE = Symbol('DATABASE');
@@ -12,8 +12,7 @@ const pool = new Pool({
   ssl: backendEnv.DATABASE_SSL ? { rejectUnauthorized: false } : undefined,
 });
 
-export const db: AppDatabase = drizzle(pool, { schema });
-
+export const db = drizzle<typeof relations>({ client: pool, relations });
 const databaseProvider: FactoryProvider<AppDatabase> = {
   provide: DATABASE,
   useFactory: (): AppDatabase => db,
