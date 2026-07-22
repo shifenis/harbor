@@ -121,3 +121,14 @@ export const appUsers = pgTable(
   },
   (table) => [index('app_users_type_idx').on(table.type)],
 );
+
+export const jwks = pgTable('jwks', {
+  id: text('id').primaryKey(),
+  publicKey: text('public_key').notNull(),
+  privateKey: text('private_key').notNull(),
+  createdAt: timestamp('created_at', {
+    precision: 6,
+    withTimezone: true,
+  }).notNull(),
+  expiresAt: timestamp('expires_at', { precision: 6, withTimezone: true }),
+});
