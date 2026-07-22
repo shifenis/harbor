@@ -13,13 +13,15 @@ function buildRuntimeEnv<T extends EnvShape>(shape: T) {
 const ENV_VALUES = ["development", "test", "production"] as const;
 
 const server = {
-	NODE_ENV: z.enum(ENV_VALUES).default("development"),
 	PORT: z.coerce.number().default(3001),
+  NODE_ENV: z.enum(ENV_VALUES).default("development"),
 	DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
 	DATABASE_SSL: z
-		.enum(["true", "false"])
-		.default("false")
-		.transform((val) => val === "true")
+  .enum(["true", "false"])
+  .default("false")
+  .transform((val) => val === "true"),
+  BETTER_AUTH_URL: z.string().min(1, "BETTER_AUTH_URL is required"),
+  BETTER_AUTH_SECRET: z.string().min(1, "BETTER_AUTH_SECRET is required"),
 } satisfies EnvShape;
 
 export const backendEnv = createEnv({

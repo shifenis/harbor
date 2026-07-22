@@ -24,9 +24,10 @@ export class AuthController {
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ): Promise<SignInEmailResponse> {
-    const { rawResponse, user } = await this.authService.signIn(body, req);
+    const response = await this.authService.signIn(body, req);
+    const { rawResponseHeaders, user } = response;
 
-    rawResponse.headers.forEach((value, key) => {
+    rawResponseHeaders.forEach((value, key) => {
       res.setHeader(key, value);
     });
 

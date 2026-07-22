@@ -6,7 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { DEV_ONLY_KEY } from '../decorators/dev-only.decorators';
+import { DEV_ONLY_KEY } from '../decorators/dev-only.decorator';
 import { backendEnv } from '@repo/env';
 
 @Injectable()

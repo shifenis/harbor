@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, Put, Res } from '@nestjs/common';
 import type { Response } from 'express';
 import { z } from 'zod';
-import { InternalDevRoute } from '../common/decorators/dev-only.decorators';
+import { InternalDevRoute } from '../common/decorators/dev-only.decorator';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
 import { signUpEmailSchema } from '../src/auth/auth.type';
 import { InternalService } from './internal.service';

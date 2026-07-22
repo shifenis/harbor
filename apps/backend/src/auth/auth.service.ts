@@ -2,12 +2,14 @@ import {
   Inject,
   Injectable,
   InternalServerErrorException,
+  Logger,
   UnauthorizedException,
 } from '@nestjs/common';
 import {
   SessionUser,
   type SignInEmailInput,
-  signInEmailResponseSchema
+  SignInEmailResponse,
+  signInEmailResponseSchema,
 } from '@repo/contracts';
 
 import { type Request } from 'express';
@@ -22,29 +24,57 @@ export class AuthService {
   ) {}
 
   public async signIn(body: SignInEmailInput, req: Request) {
-    try {
-      const rawResponse: Response = await this.authConfig.api
-        .signInEmail({
-          body: {
-            email: body.email,
-            password: body.password,
-          },
-          headers: req.headers as Record<string, string>,
-          returnHeaders: true,
-          returnStatus: true,
-          asResponse: true,
-        })
-        .then((res) => res.json());
+    const signInResponse = await this.authConfig.api.signInEmail({
+      body: {
+        email: body.email,
+        password: body.password,
+      },
+      headers: req.headers as Record<string, string>,
+      returnHeaders: true,
+      returnStatus: true,
+      asResponse: true,
+    });
 
-      const user = signInEmailResponseSchema.parse(rawResponse);
+    const signInPayload = await signInResponse.json();
 
-      return {
-        user,
-        rawResponse,
-      };
-    } catch (error) {
-      throw new InternalServerErrorException(error);
+    const mergedHeaders = new Headers(signInResponse.headers);
+    const cookieHeader = signInResponse.headers.get('set-cookie');
+
+    const sessionHeaders = {
+      ...Object.fromEntries(Object.entries(req.headers)),
+      cookie: cookieHeader ?? '',
+    };
+
+    const getSessionResponse = await this.getSession(sessionHeaders);
+    const token = getSessionResponse.headers.get('set-auth-jwt');
+
+    getSessionResponse.headers.forEach((value, key) => {
+      if (key.toLowerCase() === 'set-auth-jwt') {
+        mergedHeaders.set(key, value);
+      }
+    });
+
+    const response = {
+      ...signInPayload,
+      token: token,
+    };
+
+    const {
+      success,
+      data: user,
+      error,
+    } = signInEmailResponseSchema.safeParse(response);
+    if (!success) {
+      Logger.error('Failed to parse sign-in response', error);
+      throw new InternalServerErrorException(
+        'Failed to parse sign-in response',
+      );
     }
+
+    return {
+      user,
+      rawResponseHeaders: mergedHeaders,
+    };
   }
 
   public logout(req: Request) {
@@ -57,7 +87,8 @@ export class AuthService {
   }
 
   public async me(req: Request): Promise<SessionUser> {
-    const session: SessionUser = await this.getSession(req)
+    const headers = req.headers as Record<string, string>;
+    const session: SessionUser = await this.getSession(headers)
       .then((res) => res.json())
       .catch(() => null);
     if (!session) {
@@ -69,9 +100,9 @@ export class AuthService {
     return session;
   }
 
-  private getSession(req: Request) {
+  private getSession(headers: HeadersInit) {
     return this.authConfig.api.getSession({
-      headers: req.headers as Record<string, string>,
+      headers,
       asResponse: true,
       returnStatus: true,
       returnHeaders: true,
