@@ -4,7 +4,6 @@ import {
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
-import { backendEnv } from '@repo/env';
 import { Request } from 'express';
 import * as jose from 'jose';
 import { KeysService } from '../services/keys.service';

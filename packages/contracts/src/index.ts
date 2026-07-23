@@ -13,3 +13,26 @@ export type {
   SignInEmailResponse,
   LogoutResponse,
 } from './auth.ts';
+
+
+export type {
+  IdParamDto,
+  AddMemberDto,
+  AddMemberRole,
+  MemberRoleDto,
+  OrganizationRole,
+  MemberUserIdParamDto,
+  CreateOrganizationDto,
+  UpdateOrganizationDto,
+} from './organizations/organizations.dto.ts';
+
+
+export {
+  idParamSchema,
+  addMemberSchema,
+  memberRoleSchema,
+  addMemberRoleSchema,
+  createOrganizationSchema,
+  updateOrganizationSchema,
+  memberUserIdParamSchema,
+} from './organizations/organizations.dto.ts';

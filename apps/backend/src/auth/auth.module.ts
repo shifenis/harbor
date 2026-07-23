@@ -19,6 +19,6 @@ import { DatabaseModule } from '../database/database.module';
     KeysService,
     JwtGuard,
   ],
-  exports: [AUTH_INJECT_TOKEN, AuthService, JwtGuard],
+  exports: [AUTH_INJECT_TOKEN, AuthService, JwtGuard, KeysService],
 })
 export class AuthModule {}
