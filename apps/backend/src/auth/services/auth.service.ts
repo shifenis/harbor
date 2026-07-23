@@ -6,18 +6,18 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import {
-  SessionUser,
   type SignInEmailInput,
   signInEmailResponseSchema,
 } from '@repo/contracts';
+import { ObfuscatedLogger } from '../../../common/loggers/obfuscated-logger.service';
 
+import { User } from 'better-auth';
 import { type Request } from 'express';
+import { DATABASE } from '../../database/provider';
+import { type AppDatabase } from '../../database/types';
 import type { AuthInstance } from '../auth.type';
 import { AUTH_INJECT_TOKEN } from '../auth.type';
 import { KeysService } from './keys.service';
-import { User } from 'better-auth';
-import { type AppDatabase } from '../../database/types';
-import { DATABASE } from '../../database/provider';
 
 type GetSessionOptions = NonNullable<
   Parameters<AuthInstance['api']['getSession']>[0]
@@ -26,6 +26,8 @@ type GetSessionResult = Awaited<ReturnType<AuthInstance['api']['getSession']>>;
 
 @Injectable()
 export class AuthService {
+  private readonly logger = new ObfuscatedLogger(AuthService.name);
+
   constructor(
     @Inject(AUTH_INJECT_TOKEN) private readonly authConfig: AuthInstance,
     @Inject(DATABASE) private readonly db: AppDatabase,
@@ -59,7 +61,7 @@ export class AuthService {
       const token = sessionResponse.headers.get('set-auth-jwt');
 
       if (!token) {
-        Logger.error('JWT token not found in getSession response headers');
+        this.logger.error('JWT token not found in getSession response headers');
         throw new InternalServerErrorException('Failed to generate JWT token');
       }
 
@@ -73,12 +75,12 @@ export class AuthService {
       });
 
       if (!success) {
-        Logger.error('Failed to parse sign-in response', error);
+        this.logger.error('Failed to parse sign-in response', error);
         throw new InternalServerErrorException(
           'Failed to parse sign-in response',
         );
       }
-      
+
       const responseHeaders = new Headers();
       responseHeaders.set('set-cookie', sessionCookie);
       responseHeaders.set('set-auth-jwt', token);
@@ -88,7 +90,7 @@ export class AuthService {
         rawResponseHeaders: responseHeaders,
       };
     } catch (error: any) {
-      Logger.error('Better Auth sign-in failed', {
+      this.logger.error('Better Auth sign-in failed', {
         name: error?.name,
         message: error?.message,
         cause: error?.cause,
@@ -147,13 +149,15 @@ export class AuthService {
       }
 
       if (!user.appUser) {
-        Logger.error('User is missing appUser profile', { userId: userid });
+        this.logger.error('User is missing appUser profile', {
+          userId: userid,
+        });
         throw new InternalServerErrorException('User type is missing');
       }
 
       return user;
     } catch (error) {
-      Logger.error('Failed to fetch user', error);
+      this.logger.error('Failed to fetch user', error);
       if (
         error instanceof UnauthorizedException ||
         error instanceof InternalServerErrorException
@@ -189,7 +193,7 @@ export class AuthService {
         });
       }
 
-      Logger.debug(
+      this.logger.debug(
         `Getting session with headers: ${JSON.stringify(Object.fromEntries(webHeaders.entries()))}`,
       );
 
@@ -201,7 +205,7 @@ export class AuthService {
         returnHeaders: sessionOptions.returnHeaders ?? true,
       });
     } catch (error) {
-      Logger.error('Failed to get session', error);
+      this.logger.error('Failed to get session', error);
       throw new InternalServerErrorException('Failed to get session');
     }
   }

@@ -2,26 +2,27 @@ import {
   Body,
   Controller,
   Get,
+  HttpCode,
   HttpStatus,
-  Logger,
   Post,
   Req,
   Res,
 } from '@nestjs/common';
 import type { SignInEmailInput, SignInEmailResponse } from '@repo/contracts';
 import { signInEmailSchema } from '@repo/contracts';
+import { type User } from 'better-auth';
 import type { Request, Response } from 'express';
 import { Authenticated } from '../../common/decorators/authenticated.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import { AuthService } from './services/auth.service';
-import { type User } from 'better-auth';
 
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @Post('sign-in/email')
+  @HttpCode(HttpStatus.OK)
   public async signIn(
     @Body(new ZodValidationPipe(signInEmailSchema)) body: SignInEmailInput,
     @Req() req: Request,

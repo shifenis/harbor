@@ -17,14 +17,19 @@ import { AuthService } from '../src/auth/services/auth.service';
 import { DATABASE } from '../src/database/provider';
 import { users } from '../src/database/schema';
 import type { AppDatabase } from '../src/database/types';
+import { ObfuscatedLogger } from "../common/loggers/obfuscated-logger.service";
 
 @Injectable()
 export class InternalService {
+  private readonly logger: ObfuscatedLogger;
+
   constructor(
     private readonly authService: AuthService,
     @Inject(DATABASE) private readonly db: AppDatabase,
     @Inject(AUTH_INJECT_TOKEN) private readonly authConfig: AuthInstance,
-  ) {}
+  ) {
+    this.logger = new ObfuscatedLogger(InternalService.name);
+  }
 
   public async createUser(body: SignUpEmailBody) {
     try {
@@ -55,7 +60,7 @@ export class InternalService {
       const token = sessionResponse.headers.get('set-auth-jwt');
 
       if (!token) {
-        Logger.error('JWT token not found after sign-up');
+        this.logger.error('JWT token not found after sign-up');
         throw new InternalServerErrorException('Failed to generate JWT token');
       }
 
@@ -70,7 +75,7 @@ export class InternalService {
       ) {
         throw error;
       }
-      Logger.error('Error creating user', error);
+      this.logger.error('Error creating user', error);
       throw new InternalServerErrorException('Error creating user');
     }
   }
@@ -86,7 +91,7 @@ export class InternalService {
       throw new NotFoundException('User not found');
     }
     await this.db.delete(users).where(eq(users.id, user.id));
-    Logger.debug(`Deleted user ${JSON.stringify(user)}`);
+    this.logger.debug(`Deleted user ${JSON.stringify(user)}`);
     return user;
   }
 }

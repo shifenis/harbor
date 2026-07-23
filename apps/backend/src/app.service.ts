@@ -3,7 +3,11 @@ import { DATABASE } from './database/provider';
 import type { AppDatabase } from './database/types';
 @Injectable()
 export class AppService {
-  constructor(@Inject(DATABASE) private readonly dbConnection: AppDatabase) {}
+  private readonly logger: Logger;
+
+  constructor(@Inject(DATABASE) private readonly dbConnection: AppDatabase) {
+    this.logger = new Logger(AppService.name);
+  }
 
   healthz(): string {
     return 'OK';
