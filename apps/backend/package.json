@@ -26,20 +26,23 @@
     "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
-    "@better-auth/drizzle-adapter": "^1.6.23",
-    "@nestjs/common": "^11.0.1",
-    "@nestjs/config": "^4.0.4",
-    "@nestjs/core": "^11.0.1",
-    "@nestjs/platform-express": "^11.0.1",
-    "@repo/contracts": "workspace:*",
-    "@repo/env": "workspace:*",
-    "better-auth": "^1.6.23",
-    "drizzle-orm": "1.0.0-rc.4",
-    "jose": "^6.2.4",
     "pg": "^8.22.0",
-    "reflect-metadata": "^0.2.2",
+    "zod": "^4.4.3",
+    "jose": "^6.2.4",
     "rxjs": "^7.8.1",
-    "zod": "^4.4.3"
+    "nestjs-zod": "^5.4.0",
+    "better-auth": "^1.6.23",
+    "@nestjs/core": "^11.0.1",
+    "@nestjs/config": "^4.0.4",
+    "@repo/env": "workspace:*",
+    "@nestjs/common": "^11.0.1",
+    "drizzle-orm": "1.0.0-rc.4",
+    "@nestjs/swagger": "^11.4.6",
+    "reflect-metadata": "^0.2.2",
+    "@repo/contracts": "workspace:*",
+    "@nestjs/platform-express": "^11.0.1",
+    "@better-auth/drizzle-adapter": "^1.6.23",
+    "@scalar/nestjs-api-reference": "^1.2.11"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.2.0",
@@ -80,5 +83,13 @@
     ],
     "coverageDirectory": "../coverage",
     "testEnvironment": "node"
+  },
+  "pnpm": {
+    "peerDependencyRules": {
+      "allowedVersions": {
+        "better-auth>drizzle-orm": "*",
+        "@better-auth/drizzle-adapter>drizzle-orm": "*"
+      }
+    }
   }
 }

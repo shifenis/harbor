@@ -11,13 +11,13 @@ import { ObfuscatedLogger } from '../../common/loggers/obfuscated-logger.service
 import { DATABASE } from '../database/provider';
 import { organizationMembers, organizations } from '../database/schema';
 
-import {
-  AddMemberDto,
-  CreateOrganizationDto,
-  OrganizationRole,
-  UpdateOrganizationDto,
-} from '@repo/contracts';
 import type { AppDatabase } from '../database/types';
+import type {
+  AddMemberDto as AddMemberInput,
+  CreateOrganizationDto as CreateOrganizationInput,
+  OrganizationRole,
+  UpdateOrganizationDto as UpdateOrganizationInput,
+} from '@repo/contracts';
 
 type Organization = typeof organizations.$inferSelect;
 type OrganizationMember = typeof organizationMembers.$inferSelect;
@@ -35,7 +35,7 @@ export class OrganizationsService {
 
   constructor(@Inject(DATABASE) private readonly db: AppDatabase) {}
 
-  public async create(userId: string, dto: CreateOrganizationDto) {
+  public async create(userId: string, dto: CreateOrganizationInput) {
     const slug = this.buildSlug(dto.name, dto.slug);
 
     const existingBySlug = await this.db.query.organizations.findFirst({
@@ -153,7 +153,7 @@ export class OrganizationsService {
   public async update(
     organizationId: string,
     userId: string,
-    dto: UpdateOrganizationDto,
+    dto: UpdateOrganizationInput,
   ) {
     await this.requireMinimumRole(organizationId, userId, 'admin');
 
@@ -214,7 +214,7 @@ export class OrganizationsService {
   public async addMember(
     organizationId: string,
     actorId: string,
-    dto: AddMemberDto,
+    dto: AddMemberInput,
   ) {
     await this.requireMinimumRole(organizationId, actorId, 'admin');
 

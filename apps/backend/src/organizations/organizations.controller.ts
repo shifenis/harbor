@@ -9,23 +9,19 @@ import {
 } from '@nestjs/common';
 import { Authenticated } from '../../common/decorators/authenticated.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
-import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
-import { OrganizationsService } from './organizations.service';
 import {
-  createOrganizationSchema,
-  type CreateOrganizationDto,
-  idParamSchema,
-  type IdParamDto,
-  updateOrganizationSchema,
-  type UpdateOrganizationDto,
-  addMemberSchema,
-  type AddMemberDto,
-  memberUserIdParamSchema,
-  type MemberUserIdParamDto,
-  memberRoleSchema,
-  type MemberRoleDto,
-} from '@repo/contracts';
+  AddMemberDto,
+  CreateOrganizationDto,
+  IdParamDto,
+  MemberRoleDto,
+  MemberUserIdParamDto,
+  UpdateOrganizationDto,
+} from './organizations.dto';
+import { OrganizationsService } from './organizations.service';
+import type { User } from 'better-auth';
+import { ApiBearerAuth } from "@nestjs/swagger";
 
+@ApiBearerAuth()
 @Authenticated()
 @Controller('organizations')
 export class OrganizationsController {
@@ -33,58 +29,52 @@ export class OrganizationsController {
 
   @Post()
   public async create(
-    @CurrentUser() user,
-    @Body(new ZodValidationPipe(createOrganizationSchema))
-    dto: CreateOrganizationDto,
+    @CurrentUser() user: User,
+    @Body() dto: CreateOrganizationDto,
   ) {
     return this.organizationsService.create(user.id, dto);
   }
 
   @Get()
-  public async findAllForUser(@CurrentUser() user) {
+  public async findAllForUser(@CurrentUser() user: User) {
     return this.organizationsService.findAllForUser(user.id);
   }
 
   @Get(':id')
   public async findOneById(
-    @CurrentUser() user,
-    @Param(new ZodValidationPipe(idParamSchema)) params: IdParamDto,
+    @CurrentUser() user: User,
+    @Param() params: IdParamDto,
   ) {
     return this.organizationsService.findOneById(params.id, user.id);
   }
 
   @Patch(':id')
   public async update(
-    @CurrentUser() user,
-    @Param(new ZodValidationPipe(idParamSchema)) params: IdParamDto,
-    @Body(new ZodValidationPipe(updateOrganizationSchema))
-    dto: UpdateOrganizationDto,
+    @CurrentUser() user: User,
+    @Param() params: IdParamDto,
+    @Body() dto: UpdateOrganizationDto,
   ) {
     return this.organizationsService.update(params.id, user.id, dto);
   }
 
   @Delete(':id')
-  public async delete(
-    @CurrentUser() user,
-    @Param(new ZodValidationPipe(idParamSchema)) params: IdParamDto,
-  ) {
+  public async delete(@CurrentUser() user: User, @Param() params: IdParamDto) {
     return this.organizationsService.delete(params.id, user.id);
   }
 
   @Post(':id/members')
   public async addMember(
-    @CurrentUser() user,
-    @Param(new ZodValidationPipe(idParamSchema)) params: IdParamDto,
-    @Body(new ZodValidationPipe(addMemberSchema)) dto: AddMemberDto,
+    @CurrentUser() user: User,
+    @Param() params: IdParamDto,
+    @Body() dto: AddMemberDto,
   ) {
     return this.organizationsService.addMember(params.id, user.id, dto);
   }
 
   @Delete(':id/members/:userId')
   public async removeMember(
-    @CurrentUser() user,
-    @Param(new ZodValidationPipe(memberUserIdParamSchema))
-    params: MemberUserIdParamDto,
+    @CurrentUser() user: User,
+    @Param() params: MemberUserIdParamDto,
   ) {
     return this.organizationsService.removeMember(
       params.id,
@@ -95,10 +85,9 @@ export class OrganizationsController {
 
   @Patch(':id/members/:userId/role')
   public async updateMemberRole(
-    @CurrentUser() user,
-    @Param(new ZodValidationPipe(memberUserIdParamSchema))
-    params: MemberUserIdParamDto,
-    @Body(new ZodValidationPipe(memberRoleSchema)) dto: MemberRoleDto,
+    @CurrentUser() user: User,
+    @Param() params: MemberUserIdParamDto,
+    @Body() dto: MemberRoleDto,
   ) {
     return this.organizationsService.updateMemberRole(
       params.id,

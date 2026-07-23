@@ -2,12 +2,39 @@ import { NestFactory } from '@nestjs/core';
 import { backendEnv } from '@repo/env';
 import { AppModule } from './app.module';
 import { Logger } from '@nestjs/common';
-import { ObfuscatedLogger } from "../common/loggers/obfuscated-logger.service";
+import { ObfuscatedLogger } from '../common/loggers/obfuscated-logger.service';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { apiReference } from '@scalar/nestjs-api-reference';
+import { cleanupOpenApiDoc, ZodValidationPipe } from 'nestjs-zod';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
     logger: new ObfuscatedLogger(),
   });
+
+  app.useGlobalPipes(new ZodValidationPipe());
+
+  const config = new DocumentBuilder()
+    .setTitle('Harbor API')
+    .setDescription('The Harbor API description')
+    .setVersion('0.1')
+    .addBearerAuth()
+    .build();
+
+  const document = SwaggerModule.createDocument(app, config);
+  const cleanedDocument = cleanupOpenApiDoc(document);
+
+  app.use(
+    '/reference',
+    apiReference({
+      content: cleanedDocument,
+      authentication: {
+        createAnySecurityScheme: true,
+        preferredSecurityScheme: 'Bearer',
+      },
+    }),
+  );
+
   await app.listen(backendEnv.PORT);
   Logger.log(`Backend is running on port ${backendEnv.PORT}`);
 }
