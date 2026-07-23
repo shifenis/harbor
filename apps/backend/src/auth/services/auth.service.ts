@@ -46,64 +46,67 @@ export class AuthService {
       });
 
       if (!signInResponse.ok) {
-        throw new UnauthorizedException();
+        throw new UnauthorizedException('Invalid credentials');
       }
 
       const signInPayload = await signInResponse.json();
 
-      const mergedHeaders = new Headers(signInResponse.headers);
-      const cookieHeader = signInResponse.headers.get('set-cookie');
-
-      const sessionHeaders = {
-        ...Object.fromEntries(Object.entries(req.headers)),
-        cookie: cookieHeader ?? '',
-      };
-
-      const getSessionResponse = await this.getSession({
-        headers: sessionHeaders,
-      });
-      const token = getSessionResponse.headers.get('set-auth-jwt');
-      
-
-      getSessionResponse.headers.forEach((value, key) => {
-        if (key.toLowerCase() === 'set-auth-jwt') {
-          mergedHeaders.set(key, value);
-        }
+      const sessionCookie = signInResponse.headers.get('set-cookie') ?? '';
+      const sessionResponse = await this.getSession({
+        headers: { cookie: sessionCookie },
       });
 
-      const response = {
-        ...signInPayload,
-        token: token,
-      };
+      const token = sessionResponse.headers.get('set-auth-jwt');
+
+      if (!token) {
+        Logger.error('JWT token not found in getSession response headers');
+        throw new InternalServerErrorException('Failed to generate JWT token');
+      }
 
       const {
         success,
         data: user,
         error,
-      } = signInEmailResponseSchema.safeParse(response);
+      } = signInEmailResponseSchema.safeParse({
+        ...signInPayload,
+        token,
+      });
+
       if (!success) {
         Logger.error('Failed to parse sign-in response', error);
         throw new InternalServerErrorException(
           'Failed to parse sign-in response',
         );
       }
+      
+      const responseHeaders = new Headers();
+      responseHeaders.set('set-cookie', sessionCookie);
+      responseHeaders.set('set-auth-jwt', token);
 
       return {
         user,
-        rawResponseHeaders: mergedHeaders,
+        rawResponseHeaders: responseHeaders,
       };
     } catch (error: any) {
       Logger.error('Better Auth sign-in failed', {
         name: error?.name,
         message: error?.message,
         cause: error?.cause,
-        body: error?.body,
         status: error?.status,
         statusCode: error?.statusCode,
       });
 
+      if (
+        error instanceof UnauthorizedException ||
+        error instanceof InternalServerErrorException
+      ) {
+        throw error;
+      }
+
       if (error?.status === 401 || error?.statusCode === 401) {
-        throw new UnauthorizedException(error?.message ?? 'Invalid credentials');
+        throw new UnauthorizedException(
+          error?.message ?? 'Invalid credentials',
+        );
       }
 
       throw new InternalServerErrorException(
@@ -111,9 +114,8 @@ export class AuthService {
       );
     }
   }
-
-  public logout(req: Request) {
-    this.authConfig.api.signOut({
+  public async logout(req: Request) {
+    return this.authConfig.api.signOut({
       headers: req.headers as Record<string, string>,
       asResponse: true,
       returnStatus: true,

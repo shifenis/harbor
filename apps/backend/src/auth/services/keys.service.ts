@@ -2,13 +2,9 @@ import { Inject, Injectable } from '@nestjs/common';
 import { DATABASE } from '../../database/provider';
 import { jwks } from '../../database/schema';
 import { type AppDatabase } from '../../database/types';
+import { DEFAULT_JWK_ALG, DEFAULT_JWK_CRV, JWKS_GRACE_PERIOD_MS } from "../../../common/constant";
 
 type JwksRow = typeof jwks.$inferSelect;
-
-const DEFAULT_JWK_ALG = 'EdDSA';
-const DEFAULT_JWK_CRV = 'Ed25519';
-const JWKS_GRACE_PERIOD_MS = 1000 * 60 * 60 * 24 * 7;
-
 @Injectable()
 export class KeysService {
   private readonly keysCache = new Map<string, JwksRow>();

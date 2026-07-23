@@ -8,11 +8,11 @@ import { backendEnv } from '@repo/env';
 import { Request } from 'express';
 import * as jose from 'jose';
 import { KeysService } from '../services/keys.service';
-
-const JWT_ISSUER = backendEnv.BETTER_AUTH_URL;
-const JWT_ALGORITHMS = ['EdDSA'];
-const DEFAULT_JWK_ALG = 'EdDSA';
-const DEFAULT_JWK_CRV = 'Ed25519';
+import {
+  DEFAULT_JWK_ALG,
+  DEFAULT_JWK_CRV,
+  JWT_ISSUER,
+} from '../../../common/constant';
 
 @Injectable()
 export class JwtGuard implements CanActivate {
@@ -60,7 +60,8 @@ export class JwtGuard implements CanActivate {
 
       const { payload } = await jose.jwtVerify(token, localKeyStore, {
         issuer: JWT_ISSUER,
-        algorithms: JWT_ALGORITHMS,
+        audience: JWT_ISSUER,
+        algorithms: [DEFAULT_JWK_ALG],
       });
 
       request['user'] =
@@ -73,7 +74,8 @@ export class JwtGuard implements CanActivate {
         throw error;
       }
 
-      const message = error instanceof Error ? error.message : 'errore sconosciuto';
+      const message =
+        error instanceof Error ? error.message : 'errore sconosciuto';
       throw new UnauthorizedException(`Verifica del token fallita: ${message}`);
     }
   }

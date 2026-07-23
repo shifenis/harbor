@@ -30,41 +30,28 @@ export class AuthController {
     const response = await this.authService.signIn(body, req);
     const { rawResponseHeaders, user } = response;
 
-    rawResponseHeaders.forEach((value, key) => {
-      res.setHeader(key, value);
-    });
+    rawResponseHeaders.forEach((value, key) => res.setHeader(key, value));
 
-    res.status(HttpStatus.OK).json(user);
     return user;
   }
 
   @Post('logout')
-  logout(@Req() req: Request) {
-    return this.authService.logout(req);
+  async logout(@Req() req: Request, @Res() res: Response) {
+    await this.authService.logout(req);
+    res.status(HttpStatus.OK).send();
   }
 
   @Get('me')
   @Authenticated()
   public async me(
     @Req() req: Request,
-    @Res() res: Response,
     @CurrentUser() user: User,
   ) {
-    const userData = await this.authService.me(user.id);
-    res.status(HttpStatus.OK).json(userData);
+    return this.authService.me(user.id);
   }
 
   @Get('jwks')
-  public async getJwks(@Res() response: Response) {
-    try {
-      const jwks = await this.authService.getJwks();
-      response.status(HttpStatus.OK).json(jwks);
-    } catch (error: Error | any) {
-      Logger.error('Failed to get JWKS', error);
-      response.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
-        message: 'Failed to get JWKS',
-        error: error.message,
-      });
-    }
+  public getJwks() {
+    return this.authService.getJwks();
   }
 }

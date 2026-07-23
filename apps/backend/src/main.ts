@@ -9,7 +9,6 @@ async function bootstrap() {
     logger: new ObfuscatedLogger(),
   });
   await app.listen(backendEnv.PORT);
+  Logger.log(`Backend is running on port ${backendEnv.PORT}`);
 }
-console.log(backendEnv.PORT);
-Logger.log(`Backend is running on port ${backendEnv.PORT}`);
 bootstrap();

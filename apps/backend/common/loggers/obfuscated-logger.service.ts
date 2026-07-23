@@ -2,7 +2,6 @@ import { ConsoleLogger, Injectable } from '@nestjs/common';
 
 @Injectable()
 export class ObfuscatedLogger extends ConsoleLogger {
-  // Lista delle chiavi sensibili da mascherare
   private readonly sensitiveKeys = [
     'password',
     'token',
@@ -12,15 +11,44 @@ export class ObfuscatedLogger extends ConsoleLogger {
   ];
 
   log(message: any, context?: string) {
-    super.log(this.obfuscate(message), context);
+    const enrichedMessage = this.formatWithContext(message, context);
+    super.log(this.obfuscate(enrichedMessage), context);
   }
 
   error(message: any, stack?: string, context?: string) {
-    super.error(this.obfuscate(message), stack, context);
+    const enrichedMessage = this.formatWithContext(message, context);
+    super.error(this.obfuscate(enrichedMessage), stack, context);
   }
 
   warn(message: any, context?: string) {
-    super.warn(this.obfuscate(message), context);
+    const enrichedMessage = this.formatWithContext(message, context);
+    super.warn(this.obfuscate(enrichedMessage), context);
+  }
+
+  debug(message: any, context?: string): void {
+    const enrichedMessage = this.formatWithContext(message, context as string);
+    super.debug(this.obfuscate(enrichedMessage), context);
+  }
+
+  fatal(message: any, stack?: string, context?: string): void {
+    const enrichedMessage = this.formatWithContext(message, context);
+    super.error(this.obfuscate(enrichedMessage), stack, context);
+  }
+
+  private formatWithContext(message: any, context?: string): any {
+    if (!context) return message;
+
+    const prefix = `[${context}]`;
+    if (typeof message === 'string') {
+      return `${prefix} ${message}`;
+    }
+
+    // Se il messaggio è un oggetto, inseriamo il contesto come proprietà temporanea
+    if (typeof message === 'object' && message !== null) {
+      return { _classContext: context, ...message };
+    }
+
+    return message;
   }
 
   private obfuscate(message: any): any {
@@ -36,7 +64,6 @@ export class ObfuscatedLogger extends ConsoleLogger {
   private obfuscateString(str: string): string {
     let tempStr = str;
     this.sensitiveKeys.forEach((key) => {
-      // Regex per trovare pattern tipo "password": "valore" o password=valore
       const regex = new RegExp(
         `("${key}"\\s*:\\s*"|${key}\\s*=\\s*)([^"\\s&]+)`,
         'gi',

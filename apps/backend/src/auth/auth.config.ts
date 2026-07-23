@@ -6,16 +6,13 @@ import * as tables from '../database/schema';
 import { relations } from '../database/schema/relations';
 import { backendEnv } from '@repo/env';
 import { appUsers } from '../database/schema';
+import {
+  DEFAULT_JWK_ALG,
+  DEFAULT_JWK_CRV,
+  JWKS_GRACE_PERIOD_MS,
+} from '../../common/constant';
 
 const schema = { ...tables, relations };
-const adapterSchema = {
-  ...schema,
-  user: tables.users,
-  session: tables.sessions,
-  account: tables.accounts,
-  verification: tables.verifications,
-  jwks: tables.jwks,
-};
 
 type AppUserType = 'consulee' | 'client';
 
@@ -30,10 +27,17 @@ function resolveAppUserType(context: { path?: string } | null): AppUserType {
 export const auth = betterAuth({
   baseURL: backendEnv.BETTER_AUTH_URL,
   secret: backendEnv.BETTER_AUTH_SECRET,
-  schema,
   database: drizzleAdapter(db, {
+    schema: {
+      ...schema,
+      jwks: tables.jwks,
+      user: tables.users,
+      session: tables.sessions,
+      account: tables.accounts,
+      appUser: tables.appUsers,
+      verification: tables.verifications,
+    },
     provider: 'pg',
-    schema: adapterSchema,
   }),
   emailAndPassword: {
     enabled: true,
@@ -89,11 +93,11 @@ export const auth = betterAuth({
       },
       jwks: {
         keyPairConfig: {
-          alg: 'EdDSA',
-          crv: 'Ed25519',
+          alg: DEFAULT_JWK_ALG,
+          crv: DEFAULT_JWK_CRV,
         },
         rotationInterval: 60 * 60 * 24 * 30, // 30 days
-        gracePeriod: 60 * 60 * 24 * 7, // 7 days
+        gracePeriod: JWKS_GRACE_PERIOD_MS, // 7 days
       },
     }),
   ],

@@ -2,6 +2,7 @@ import {
   pgEnum,
   pgTable,
   primaryKey,
+  index,
   text,
   timestamp,
   uuid,
@@ -38,5 +39,8 @@ export const organizationMembers = pgTable(
       .defaultNow()
       .notNull(),
   },
-  (table) => [primaryKey({ columns: [table.organizationId, table.userId] })],
+  (table) => [
+    primaryKey({ columns: [table.organizationId, table.userId] }),
+    index(`org_members_user_id_idx`).on(table.userId),
+  ],
 );

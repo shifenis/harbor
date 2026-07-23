@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Param, Put, Res } from '@nestjs/common';
+import { Body, Controller, Delete, Param, Post, Res } from '@nestjs/common';
 import type { Response } from 'express';
 import { z } from 'zod';
 import { InternalDevRoute } from '../common/decorators/dev-only.decorator';
@@ -8,6 +8,7 @@ import { InternalService } from './internal.service';
 
 const createUserSchema = signUpEmailSchema.and(
   z.object({
+    email: z.email().trim().toLowerCase(),
     password: z
       .string()
       .min(8, 'La password deve essere di almeno 8 caratteri')
@@ -17,17 +18,13 @@ const createUserSchema = signUpEmailSchema.and(
   }),
 );
 
-const deleteUserSchema = z.object({
-  userId: z.string().min(1),
-});
-
 type CreateUserRequest = z.infer<typeof createUserSchema>;
 @InternalDevRoute()
 @Controller('internal')
 export class InternalController {
   constructor(private readonly internalService: InternalService) {}
 
-  @Put('new-user')
+  @Post('new-user')
   async newUser(
     @Body(new ZodValidationPipe(createUserSchema)) body: CreateUserRequest,
     @Res() res: Response,
