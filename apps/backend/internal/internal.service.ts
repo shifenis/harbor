@@ -17,7 +17,7 @@ import { AuthService } from '../src/auth/services/auth.service';
 import { DATABASE } from '../src/database/provider';
 import { users } from '../src/database/schema';
 import type { AppDatabase } from '../src/database/types';
-import { ObfuscatedLogger } from "../common/loggers/obfuscated-logger.service";
+import { ObfuscatedLogger } from '../common/loggers/obfuscated-logger.service';
 
 @Injectable()
 export class InternalService {
@@ -81,17 +81,16 @@ export class InternalService {
   }
 
   public async deleteUser(userId: string) {
-    const user = await this.db.query.users.findFirst({
-      where: {
-        id: userId,
-      },
-    });
+    const [deleted] = await this.db
+      .delete(users)
+      .where(eq(users.id, userId))
+      .returning();
 
-    if (!user) {
+    if (!deleted) {
       throw new NotFoundException('User not found');
     }
-    await this.db.delete(users).where(eq(users.id, user.id));
-    this.logger.debug(`Deleted user ${JSON.stringify(user)}`);
-    return user;
+
+    this.logger.debug(`Deleted user ${userId}`);
+    return deleted;
   }
 }

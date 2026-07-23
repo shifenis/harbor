@@ -6,7 +6,8 @@ import {
   text,
   timestamp,
   uuid,
-} from 'drizzle-orm/pg-core';
+} from 'drizzle-orm/pg-core'
+import { users } from "./auth";
 
 export const organizationRoleEnum = pgEnum('organization_role', [
   'owner',
@@ -33,7 +34,9 @@ export const organizationMembers = pgTable(
     organizationId: uuid('organization_id')
       .notNull()
       .references(() => organizations.id, { onDelete: 'cascade' }),
-    userId: uuid('user_id').notNull(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
     role: organizationRoleEnum('role').notNull().default('member'),
     createdAt: timestamp('created_at', { withTimezone: true })
       .defaultNow()
