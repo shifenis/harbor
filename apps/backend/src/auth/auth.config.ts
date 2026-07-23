@@ -1,18 +1,17 @@
 import { drizzleAdapter } from '@better-auth/drizzle-adapter';
+import { backendEnv } from '@repo/env';
 import { betterAuth } from 'better-auth';
 import { bearer, jwt } from 'better-auth/plugins';
-import { db } from '../database/provider';
-import * as tables from '../database/schema';
-import { relations } from '../database/schema/relations';
-import { backendEnv } from '@repo/env';
-import { appUsers } from '../database/schema';
 import {
   DEFAULT_JWK_ALG,
   DEFAULT_JWK_CRV,
   JWKS_GRACE_PERIOD_MS,
 } from '../../common/constant';
+import { db } from '../database/provider';
+import * as tables from '../database/schema';
+import { appUsers } from '../database/schema';
 
-const schema = { ...tables, relations };
+const schema = { ...tables };
 
 type AppUserType = 'consulee' | 'client';
 

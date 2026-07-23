@@ -28,6 +28,7 @@ export const relations = defineRelations(
       }),
       sessions: r.many.sessions(),
       accounts: r.many.accounts(),
+      organizationMemberships: r.many.organizationMembers(),
     },
     appUsers: {
       user: r.one.users({
@@ -44,6 +45,19 @@ export const relations = defineRelations(
     accounts: {
       user: r.one.users({
         from: r.accounts.userId,
+        to: r.users.id,
+      }),
+    },
+    organizations: {
+      members: r.many.organizationMembers(),
+    },
+    organizationMembers: {
+      organization: r.one.organizations({
+        from: r.organizationMembers.organizationId,
+        to: r.organizations.id,
+      }),
+      user: r.one.users({
+        from: r.organizationMembers.userId,
         to: r.users.id,
       }),
     },

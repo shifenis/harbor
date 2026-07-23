@@ -3,10 +3,10 @@ import {
   Inject,
   Injectable,
   InternalServerErrorException,
-  Logger,
-  NotFoundException,
+  NotFoundException
 } from '@nestjs/common';
 import { eq } from 'drizzle-orm';
+import { ObfuscatedLogger } from '../common/loggers/obfuscated-logger.service';
 import { isBetterAuthErrorResponse } from '../common/utils/mappers';
 import {
   AUTH_INJECT_TOKEN,
@@ -17,7 +17,6 @@ import { AuthService } from '../src/auth/services/auth.service';
 import { DATABASE } from '../src/database/provider';
 import { users } from '../src/database/schema';
 import type { AppDatabase } from '../src/database/types';
-import { ObfuscatedLogger } from '../common/loggers/obfuscated-logger.service';
 
 @Injectable()
 export class InternalService {

@@ -2,32 +2,43 @@ import { Inject, Injectable } from '@nestjs/common';
 import { DATABASE } from '../../database/provider';
 import { jwks } from '../../database/schema';
 import { type AppDatabase } from '../../database/types';
-import { DEFAULT_JWK_ALG, DEFAULT_JWK_CRV, JWKS_GRACE_PERIOD_MS } from "../../../common/constant";
+import {
+  DEFAULT_JWK_ALG,
+  DEFAULT_JWK_CRV,
+  JWKS_GRACE_PERIOD_MS,
+} from '../../../common/constant';
 
 type JwksRow = typeof jwks.$inferSelect;
+
+interface CachedJwk {
+  row: JwksRow;
+  cachedAt: number;
+}
+
 @Injectable()
 export class KeysService {
-  private readonly keysCache = new Map<string, JwksRow>();
+  private readonly CACHE_TTL_MS = 5 * 60 * 1000; // 5 minuti
+  private readonly keysCache = new Map<string, CachedJwk>();
 
   constructor(@Inject(DATABASE) private readonly db: AppDatabase) {}
 
   async findJwkByKid(kid: string): Promise<JwksRow | null> {
-    if (this.keysCache.has(kid)) {
-      const cachedKey = this.keysCache.get(kid)!;
-      return this.isUsableForVerification(cachedKey) ? cachedKey : null;
+    const cached = this.keysCache.get(kid);
+
+    if (cached && this.isCacheValid(cached)) {
+      return this.isUsableForVerification(cached.row) ? cached.row : null;
     }
 
     const result = await this.db.query.jwks.findFirst({
-      where: {
-        id: kid,
-      },
+      where: { id: kid },
     });
 
     if (!result) {
+      this.keysCache.delete(kid); // rimuovi eventuale entry scaduta
       return null;
     }
 
-    this.keysCache.set(kid, result);
+    this.keysCache.set(kid, { row: result, cachedAt: Date.now() });
 
     return this.isUsableForVerification(result) ? result : null;
   }
@@ -45,6 +56,10 @@ export class KeysService {
           kid: row.id,
         })),
     };
+  }
+
+  private isCacheValid(cached: CachedJwk): boolean {
+    return Date.now() - cached.cachedAt < this.CACHE_TTL_MS;
   }
 
   private isUsableForVerification(key: JwksRow): boolean {
