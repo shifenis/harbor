@@ -1,0 +1,34 @@
+/**
+ * @repo/ui — foglio di stile condiviso.
+ * Importa il tema e definisce le utilities usate dalle app
+ * (island-shell, kicker, display-title, demo-muted).
+ * Le app importano questo file dopo `@import "tailwindcss"`.
+ */
+@import "./tailwind/theme.css";
+
+@layer components {
+	.island-shell {
+		background: color-mix(in oklab, var(--color-sea-50) 92%, white);
+		border: 1px solid color-mix(in oklab, var(--color-sea-200) 70%, transparent);
+		box-shadow: 0 1px 2px rgba(27, 66, 65, 0.04),
+			0 8px 24px -12px rgba(27, 66, 65, 0.18);
+	}
+
+	.island-kicker {
+		font-size: 0.75rem;
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--sea-ink-soft);
+	}
+
+	.display-title {
+		font-family: var(--font-sans);
+		letter-spacing: -0.02em;
+		text-wrap: balance;
+	}
+
+	.demo-muted {
+		color: color-mix(in oklab, var(--sea-ink) 60%, white);
+	}
+}

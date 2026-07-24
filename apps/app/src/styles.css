@@ -1,17 +1,8 @@
-
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "@repo/ui/styles.css";
 
-* {
-  box-sizing: border-box;
+html, body {
+  height: 100%;
+  width: 100%;
 }
-
-html,
-body,
-#app {
-  min-height: 100%;
-}
-
-body {
-  margin: 0;
-}
-

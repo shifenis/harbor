@@ -2,19 +2,22 @@
   "projectName": "app",
   "mode": "file-router",
   "typescript": true,
-  "packageManager": "pnpm",
-  "includeExamples": false,
   "tailwind": true,
-  "projectPreset": "default",
-  "addOnOptions": {},
-  "git": false,
+  "packageManager": "pnpm",
+  "git": true,
   "install": true,
   "intent": true,
+  "addOnOptions": {},
+  "projectPreset": "default",
+  "includeExamples": true,
   "routerOnly": false,
   "version": 1,
   "framework": "react",
   "chosenAddOns": [
     "form",
-    "tanstack-query"
+    "shadcn",
+    "table",
+    "tanstack-query",
+    "better-auth"
   ]
 }
