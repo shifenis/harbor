@@ -6,10 +6,10 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import { ObfuscatedLogger } from '../../common/loggers/obfuscated-logger.service';
 import { DATABASE } from '../database/provider';
-import { organizationMembers, organizations } from '../database/schema';
+import { organizationMembers, organizations, users } from '../database/schema';
 
 import type { AppDatabase } from '../database/types';
 import type {
@@ -110,11 +110,12 @@ export class OrganizationsService {
     });
 
     return memberships
+      .filter((membership) => membership.organization !== null)
+      .sort((left, right) => (left.organization?.name ?? '').localeCompare(right.organization?.name ?? ''))
       .map((membership) => ({
-        ...membership.organization,
+        ...this.toOrganizationResponse(membership.organization!),
         role: membership.role,
-      }))
-      .sort((left, right) => (left.name ?? '').localeCompare(right.name ?? ''));
+      }));
   }
 
   public async findOne(lookup: OrgLookup, userId: string) {
@@ -123,7 +124,7 @@ export class OrganizationsService {
       userId,
       'member',
     );
-    return organization;
+    return this.toOrganizationResponse(organization);
   }
 
   public async findMembers(lookup: OrgLookup, userId: string) {
@@ -132,10 +133,18 @@ export class OrganizationsService {
       userId,
       'member',
     );
-    return this.db.query.organizationMembers.findMany({
-      where: { organizationId: organization.id },
-      with: { user: { columns: { id: true, name: true, email: true } } },
-    });
+    const members = await this.db
+      .select({
+        userId: users.id,
+        name: users.name,
+        role: organizationMembers.role,
+        createdAt: sql<string>`to_char(organization_members.created_at, 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')`,
+      })
+      .from(organizationMembers)
+      .innerJoin(users, eq(organizationMembers.userId, users.id))
+      .where(eq(organizationMembers.organizationId, organization.id));
+
+    return members;
   }
 
   public async update(
@@ -270,11 +279,8 @@ export class OrganizationsService {
     actorId: string,
     targetUserId: string,
   ) {
-    const { organization, membership: actorMembership } = await this.requireMinimumRole(
-      lookup,
-      actorId,
-      'admin',
-    );
+    const { organization, membership: actorMembership } =
+      await this.requireMinimumRole(lookup, actorId, 'admin');
 
     const targetMembership = await this.db.query.organizationMembers.findFirst({
       where: {
@@ -413,7 +419,10 @@ export class OrganizationsService {
     lookup: OrgLookup,
     userId: string,
     minimumRole: OrganizationRole,
+    options: { limit?: number } = { limit: 1 },
   ): Promise<{ organization: Organization; membership: OrganizationMember }> {
+    const { limit } = options;
+
     const result = await this.db
       .select()
       .from(organizationMembers)
@@ -429,7 +438,7 @@ export class OrganizationsService {
             : eq(organizations.slug, lookup.value),
         ),
       )
-      .limit(1);
+      .limit(limit ?? 1);
 
     if (!result[0]) {
       const orgExists = await this.db.query.organizations.findFirst({
@@ -450,4 +459,12 @@ export class OrganizationsService {
 
     return { organization, membership };
   }
+
+  private toOrganizationResponse = (organization: Organization) => ({
+    id: organization.id,
+    name: organization.name,
+    slug: organization.slug,
+    createdAt: organization.createdAt.toISOString(),
+    updatedAt: organization.updatedAt.toISOString(),
+  });
 }

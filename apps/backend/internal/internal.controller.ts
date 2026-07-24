@@ -5,6 +5,7 @@ import { InternalDevRoute } from '../common/decorators/dev-only.decorator';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
 import { signUpEmailSchema } from '../src/auth/auth.type';
 import { InternalService } from './internal.service';
+import { createZodDto } from "nestjs-zod";
 
 const createUserSchema = signUpEmailSchema.and(
   z.object({
@@ -18,7 +19,7 @@ const createUserSchema = signUpEmailSchema.and(
   }),
 );
 
-type CreateUserRequest = z.infer<typeof createUserSchema>;
+export class CreateUserSchemaDTO extends createZodDto(createUserSchema) {}
 @InternalDevRoute()
 @Controller('internal')
 export class InternalController {
@@ -26,7 +27,7 @@ export class InternalController {
 
   @Post('new-user')
   async newUser(
-    @Body(new ZodValidationPipe(createUserSchema)) body: CreateUserRequest,
+    @Body() body: CreateUserSchemaDTO,
     @Res() res: Response,
   ) {
     const user = await this.internalService.createUser(body);

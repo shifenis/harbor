@@ -6,6 +6,7 @@ import {
   memberRoleSchema,
   idParamSchema,
   memberUserIdParamSchema,
+  organizationResponseSchema,
 } from '@repo/contracts';
 
 export class CreateOrganizationDto extends createZodDto(
@@ -20,3 +21,18 @@ export class IdParamDto extends createZodDto(idParamSchema) {}
 export class MemberUserIdParamDto extends createZodDto(
   memberUserIdParamSchema,
 ) {}
+
+import {
+  organizationMemberResponseSchema,
+  findMembersResponseSchema,
+} from '@repo/contracts';
+
+export class OrganizationMemberResponseDto extends createZodDto(
+  organizationMemberResponseSchema,
+) {}
+
+export class FindMembersResponseDto extends createZodDto(
+  findMembersResponseSchema,
+) {}
+
+export class OrganizationResponseDto extends createZodDto(organizationResponseSchema) {}

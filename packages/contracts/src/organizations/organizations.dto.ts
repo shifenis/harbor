@@ -34,7 +34,27 @@ export const idParamSchema = z.object({
 export type IdParamDto = z.infer<typeof idParamSchema>;
 
 export const memberUserIdParamSchema = z.object({
-  id: z.uuid(),
+  slug: z.string().trim().min(2).regex(slugRegex),
   userId: z.string().min(1),
 });
 export type MemberUserIdParamDto = z.infer<typeof memberUserIdParamSchema>;
+
+export const organizationResponseSchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  slug: z.string(),
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
+});
+
+
+export const organizationMemberResponseSchema = z.object({
+  userId: z.string(),
+  name: z.string(),
+  role: organizationRoleSchema,
+  createdAt: z.iso.datetime(),
+});
+
+export const findMembersResponseSchema = z.array(
+  organizationMemberResponseSchema,
+);

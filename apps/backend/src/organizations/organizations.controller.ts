@@ -7,19 +7,20 @@ import {
   Patch,
   Post,
 } from '@nestjs/common';
+import { ApiBearerAuth } from '@nestjs/swagger';
+import type { User } from 'better-auth';
 import { Authenticated } from '../../common/decorators/authenticated.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import {
   AddMemberDto,
   CreateOrganizationDto,
-  IdParamDto,
+  FindMembersResponseDto,
   MemberRoleDto,
   MemberUserIdParamDto,
-  UpdateOrganizationDto,
+  OrganizationResponseDto,
+  UpdateOrganizationDto
 } from './organizations.dto';
 import { OrganizationsService } from './organizations.service';
-import type { User } from 'better-auth';
-import { ApiBearerAuth } from '@nestjs/swagger';
 
 @ApiBearerAuth()
 @Authenticated()
@@ -36,38 +37,38 @@ export class OrganizationsController {
   }
 
   @Get()
-  public async findAllForUser(@CurrentUser() user: User) {
+  public async findAllForUser(@CurrentUser() user: User): Promise<OrganizationResponseDto[]> {
     return this.organizationsService.findAllForUser(user.id);
   }
 
   @Get(':slug')
-  public async findOneById(
+  public async findOneBySlug(
     @CurrentUser() user: User,
     @Param('slug') slug: string,
-  ) {
+  ): Promise<OrganizationResponseDto> {
     return this.organizationsService.findOne(
       { by: 'slug', value: slug },
       user.id,
     );
   }
 
-  @Patch(':id')
+  @Patch(':slug')
   public async update(
     @CurrentUser() user: User,
-    @Param() params: IdParamDto,
+    @Param('slug') slug: string,
     @Body() dto: UpdateOrganizationDto,
   ) {
     return this.organizationsService.update(
-      { by: 'id', value: params.id },
+      { by: 'slug', value: slug },
       user.id,
       dto,
     );
   }
 
-  @Delete(':id')
-  public async delete(@CurrentUser() user: User, @Param() params: IdParamDto) {
+  @Delete(':slug')
+  public async delete(@CurrentUser() user: User, @Param('slug') slug: string) {
     return this.organizationsService.delete(
-      { by: 'id', value: params.id },
+      { by: 'slug', value: slug },
       user.id,
     );
   }
@@ -76,46 +77,46 @@ export class OrganizationsController {
   public async findMembers(
     @CurrentUser() user: User,
     @Param('slug') slug: string,
-  ) {
+  ): Promise<FindMembersResponseDto> {
     return this.organizationsService.findMembers(
       { by: 'slug', value: slug },
       user.id,
     );
   }
 
-  @Post(':id/members')
+  @Post(':slug/members')
   public async addMember(
     @CurrentUser() user: User,
-    @Param() params: IdParamDto,
+    @Param('slug') slug: string,
     @Body() dto: AddMemberDto,
   ) {
     return this.organizationsService.addMember(
-      { by: 'id', value: params.id },
+      { by: 'slug', value: slug },
       user.id,
       dto,
     );
   }
 
-  @Delete(':id/members/:userId')
+  @Delete(':slug/members/:userId')
   public async removeMember(
     @CurrentUser() user: User,
     @Param() params: MemberUserIdParamDto,
   ) {
     return this.organizationsService.removeMember(
-      { by: 'id', value: params.id },
+      { by: 'slug', value: params.slug },
       user.id,
       params.userId,
     );
   }
 
-  @Patch(':id/members/:userId/role')
+  @Patch(':slug/members/:userId/role')
   public async updateMemberRole(
     @CurrentUser() user: User,
     @Param() params: MemberUserIdParamDto,
     @Body() dto: MemberRoleDto,
   ) {
     return this.organizationsService.updateMemberRole(
-      { by: 'id', value: params.id },
+      { by: 'slug', value: params.slug },
       user.id,
       params.userId,
       dto.role,
