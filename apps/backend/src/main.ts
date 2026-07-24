@@ -18,7 +18,9 @@ async function bootstrap() {
     .setTitle('Harbor API')
     .setDescription('The Harbor API description')
     .setVersion('0.1')
-    .addBearerAuth()
+    .addBearerAuth({
+      type: 'http',
+    })
     .build();
 
   const document = SwaggerModule.createDocument(app, config);

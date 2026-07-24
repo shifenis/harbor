@@ -7,7 +7,7 @@ import {
   Patch,
   Post,
 } from '@nestjs/common';
-import { ApiBearerAuth } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import type { User } from 'better-auth';
 import { Authenticated } from '../../common/decorators/authenticated.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
@@ -18,17 +18,21 @@ import {
   MemberRoleDto,
   MemberUserIdParamDto,
   OrganizationResponseDto,
-  UpdateOrganizationDto
+  UpdateOrganizationDto,
 } from './organizations.dto';
 import { OrganizationsService } from './organizations.service';
 
-@ApiBearerAuth()
+@ApiBearerAuth('Bearer')
 @Authenticated()
 @Controller('organizations')
 export class OrganizationsController {
   constructor(private readonly organizationsService: OrganizationsService) {}
 
   @Post()
+  @ApiOperation({
+    summary: 'Create organization',
+    description: 'Create a new organization',
+  })
   public async create(
     @CurrentUser() user: User,
     @Body() dto: CreateOrganizationDto,
@@ -37,11 +41,21 @@ export class OrganizationsController {
   }
 
   @Get()
-  public async findAllForUser(@CurrentUser() user: User): Promise<OrganizationResponseDto[]> {
+  @ApiOperation({
+    summary: 'Get all organizations',
+    description: 'Get all organizations for the current user',
+  })
+  public async findAllForUser(
+    @CurrentUser() user: User,
+  ): Promise<OrganizationResponseDto[]> {
     return this.organizationsService.findAllForUser(user.id);
   }
 
   @Get(':slug')
+  @ApiOperation({
+    summary: 'Get organization',
+    description: 'Get organization details by slug for the current user',
+  })
   public async findOneBySlug(
     @CurrentUser() user: User,
     @Param('slug') slug: string,
@@ -53,6 +67,10 @@ export class OrganizationsController {
   }
 
   @Patch(':slug')
+  @ApiOperation({
+    summary: 'Update organization',
+    description: 'Update organization details by slug for the current user',
+  })
   public async update(
     @CurrentUser() user: User,
     @Param('slug') slug: string,
@@ -66,6 +84,10 @@ export class OrganizationsController {
   }
 
   @Delete(':slug')
+  @ApiOperation({
+    summary: 'Delete organization',
+    description: 'Delete organization by slug for the current user',
+  })
   public async delete(@CurrentUser() user: User, @Param('slug') slug: string) {
     return this.organizationsService.delete(
       { by: 'slug', value: slug },
@@ -74,17 +96,28 @@ export class OrganizationsController {
   }
 
   @Get(':slug/members')
+  @ApiOperation({
+    summary: 'Get organization members',
+    description:
+      'Get all members of an organization by slug for the current user',
+  })
   public async findMembers(
     @CurrentUser() user: User,
     @Param('slug') slug: string,
   ): Promise<FindMembersResponseDto> {
-    return this.organizationsService.findMembers(
+    const members = await this.organizationsService.findMembers(
       { by: 'slug', value: slug },
       user.id,
     );
+    return members;
   }
 
   @Post(':slug/members')
+  @ApiOperation({
+    summary: 'Add organization member',
+    description:
+      'Add a new member to an organization by slug for the current user',
+  })
   public async addMember(
     @CurrentUser() user: User,
     @Param('slug') slug: string,
@@ -98,6 +131,11 @@ export class OrganizationsController {
   }
 
   @Delete(':slug/members/:userId')
+  @ApiOperation({
+    summary: 'Remove organization member',
+    description:
+      'Remove a member from an organization by slug for the current user',
+  })
   public async removeMember(
     @CurrentUser() user: User,
     @Param() params: MemberUserIdParamDto,
@@ -110,6 +148,11 @@ export class OrganizationsController {
   }
 
   @Patch(':slug/members/:userId/role')
+  @ApiOperation({
+    summary: 'Update organization member role',
+    description:
+      'Update the role of a member in an organization by slug for the current user',
+  })
   public async updateMemberRole(
     @CurrentUser() user: User,
     @Param() params: MemberUserIdParamDto,

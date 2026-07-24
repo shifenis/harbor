@@ -1,12 +1,14 @@
 import { createZodDto } from 'nestjs-zod';
 import {
-  createOrganizationSchema,
-  updateOrganizationSchema,
+  idParamSchema,
   addMemberSchema,
   memberRoleSchema,
-  idParamSchema,
+  createOrganizationSchema,
   memberUserIdParamSchema,
+  updateOrganizationSchema,
+  findMembersResponseSchema,
   organizationResponseSchema,
+  organizationMemberResponseSchema,
 } from '@repo/contracts';
 
 export class CreateOrganizationDto extends createZodDto(
@@ -22,11 +24,6 @@ export class MemberUserIdParamDto extends createZodDto(
   memberUserIdParamSchema,
 ) {}
 
-import {
-  organizationMemberResponseSchema,
-  findMembersResponseSchema,
-} from '@repo/contracts';
-
 export class OrganizationMemberResponseDto extends createZodDto(
   organizationMemberResponseSchema,
 ) {}
@@ -34,5 +31,6 @@ export class OrganizationMemberResponseDto extends createZodDto(
 export class FindMembersResponseDto extends createZodDto(
   findMembersResponseSchema,
 ) {}
-
-export class OrganizationResponseDto extends createZodDto(organizationResponseSchema) {}
+export class OrganizationResponseDto extends createZodDto(
+  organizationResponseSchema,
+) {}
