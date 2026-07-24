@@ -29,6 +29,8 @@ const ROLE_RANK: Record<OrganizationRole, number> = {
   owner: 3,
 };
 
+type OrgLookup = { by: 'id'; value: string } | { by: 'slug'; value: string };
+
 @Injectable()
 export class OrganizationsService {
   private readonly logger = new ObfuscatedLogger(OrganizationsService.name);
@@ -115,47 +117,37 @@ export class OrganizationsService {
       .sort((left, right) => (left.name ?? '').localeCompare(right.name ?? ''));
   }
 
-  public async findOneById(organizationId: string, userId: string) {
-    await this.requireMinimumRole(organizationId, userId, 'member');
-
-    const organization = await this.db.query.organizations.findFirst({
-      where: {
-        id: organizationId,
-      },
-      with: {
-        members: {
-          columns: {
-            organizationId: true,
-            userId: true,
-            role: true,
-            createdAt: true,
-          },
-          with: {
-            user: {
-              columns: {
-                id: true,
-                name: true,
-                email: true,
-              },
-            },
-          },
-        },
-      },
-    });
-
-    if (!organization) {
-      throw new NotFoundException('Organization not found');
-    }
-
+  public async findOne(lookup: OrgLookup, userId: string) {
+    const { organization } = await this.requireMinimumRole(
+      lookup,
+      userId,
+      'member',
+    );
     return organization;
   }
 
+  public async findMembers(lookup: OrgLookup, userId: string) {
+    const { organization } = await this.requireMinimumRole(
+      lookup,
+      userId,
+      'member',
+    );
+    return this.db.query.organizationMembers.findMany({
+      where: { organizationId: organization.id },
+      with: { user: { columns: { id: true, name: true, email: true } } },
+    });
+  }
+
   public async update(
-    organizationId: string,
+    lookup: OrgLookup,
     userId: string,
     dto: UpdateOrganizationInput,
   ) {
-    await this.requireMinimumRole(organizationId, userId, 'admin');
+    const { organization } = await this.requireMinimumRole(
+      lookup,
+      userId,
+      'admin',
+    );
 
     const nextName = dto.name?.trim();
     const nextSlug = dto.slug ? this.buildSlug(dto.slug) : undefined;
@@ -166,42 +158,38 @@ export class OrganizationsService {
 
     if (nextSlug) {
       const slugCollision = await this.db.query.organizations.findFirst({
-        where: {
-          slug: nextSlug,
-        },
-        columns: {
-          id: true,
-        },
+        where: { slug: nextSlug },
+        columns: { id: true },
       });
-
-      if (slugCollision && slugCollision.id !== organizationId) {
+      if (slugCollision && slugCollision.id !== organization.id) {
         throw new ConflictException('Organization slug already exists');
       }
     }
 
-    const [updatedOrganization] = await this.db
+    const [updated] = await this.db
       .update(organizations)
       .set({
         ...(nextName ? { name: nextName } : {}),
         ...(nextSlug ? { slug: nextSlug } : {}),
         updatedAt: new Date(),
       })
-      .where(eq(organizations.id, organizationId))
+      .where(eq(organizations.id, organization.id))
       .returning();
 
-    if (!updatedOrganization) {
-      throw new NotFoundException('Organization not found');
-    }
-
-    return updatedOrganization;
+    if (!updated) throw new NotFoundException('Organization not found');
+    return updated;
   }
 
-  public async delete(organizationId: string, userId: string) {
-    await this.requireMinimumRole(organizationId, userId, 'owner');
+  public async delete(lookup: OrgLookup, userId: string) {
+    const { organization } = await this.requireMinimumRole(
+      lookup,
+      userId,
+      'owner',
+    );
 
     const [deletedOrganization] = await this.db
       .delete(organizations)
-      .where(eq(organizations.id, organizationId))
+      .where(eq(organizations.id, organization.id))
       .returning();
 
     if (!deletedOrganization) {
@@ -212,11 +200,15 @@ export class OrganizationsService {
   }
 
   public async addMember(
-    organizationId: string,
+    lookup: OrgLookup,
     actorId: string,
     dto: AddMemberInput,
   ) {
-    await this.requireMinimumRole(organizationId, actorId, 'admin');
+    const { organization } = await this.requireMinimumRole(
+      lookup,
+      actorId,
+      'admin',
+    );
 
     const userExists = await this.db.query.users.findFirst({
       where: {
@@ -233,7 +225,7 @@ export class OrganizationsService {
 
     const existingMember = await this.db.query.organizationMembers.findFirst({
       where: {
-        organizationId,
+        organizationId: organization.id,
         userId: dto.userId,
       },
       columns: {
@@ -249,7 +241,7 @@ export class OrganizationsService {
       const [member] = await this.db
         .insert(organizationMembers)
         .values({
-          organizationId,
+          organizationId: organization.id,
           userId: dto.userId,
           role: dto.role,
         })
@@ -258,7 +250,7 @@ export class OrganizationsService {
       return member;
     } catch (error) {
       this.logger.error('Failed to add organization member', {
-        organizationId,
+        organizationId: organization.id,
         actorId,
         targetUserId: dto.userId,
         role: dto.role,
@@ -274,19 +266,19 @@ export class OrganizationsService {
   }
 
   public async removeMember(
-    organizationId: string,
+    lookup: OrgLookup,
     actorId: string,
     targetUserId: string,
   ) {
-    const actorMembership = await this.requireMinimumRole(
-      organizationId,
+    const { organization, membership: actorMembership } = await this.requireMinimumRole(
+      lookup,
       actorId,
       'admin',
     );
 
     const targetMembership = await this.db.query.organizationMembers.findFirst({
       where: {
-        organizationId,
+        organizationId: organization.id,
         userId: targetUserId,
       },
     });
@@ -303,7 +295,7 @@ export class OrganizationsService {
       .delete(organizationMembers)
       .where(
         and(
-          eq(organizationMembers.organizationId, organizationId),
+          eq(organizationMembers.organizationId, organization.id),
           eq(organizationMembers.userId, targetUserId),
         ),
       )
@@ -317,16 +309,20 @@ export class OrganizationsService {
   }
 
   public async updateMemberRole(
-    organizationId: string,
+    lookup: OrgLookup,
     actorId: string,
     targetUserId: string,
     role: OrganizationRole,
   ) {
-    await this.requireMinimumRole(organizationId, actorId, 'owner');
+    const { organization } = await this.requireMinimumRole(
+      lookup,
+      actorId,
+      'admin',
+    );
 
     const targetMembership = await this.db.query.organizationMembers.findFirst({
       where: {
-        organizationId,
+        organizationId: organization.id,
         userId: targetUserId,
       },
       columns: {
@@ -346,7 +342,7 @@ export class OrganizationsService {
       })
       .where(
         and(
-          eq(organizationMembers.organizationId, organizationId),
+          eq(organizationMembers.organizationId, organization.id),
           eq(organizationMembers.userId, targetUserId),
         ),
       )
@@ -357,34 +353,6 @@ export class OrganizationsService {
     }
 
     return updatedMember;
-  }
-
-  private async requireMinimumRole(
-    organizationId: string,
-    userId: string,
-    minimumRole: OrganizationRole,
-  ): Promise<OrganizationMember> {
-    // Una sola query: se l'org non esiste, membership è null → NotFoundException
-    const membership = await this.db.query.organizationMembers.findFirst({
-      where: { organizationId, userId },
-    });
-
-    if (!membership) {
-      // Distingui org non esistente da utente non membro
-      const orgExists = await this.db.query.organizations.findFirst({
-        where: { id: organizationId },
-        columns: { id: true },
-      });
-
-      if (!orgExists) throw new NotFoundException('Organization not found');
-      throw new ForbiddenException('User is not a member of this organization');
-    }
-
-    if (ROLE_RANK[membership.role] < ROLE_RANK[minimumRole]) {
-      throw new ForbiddenException('Insufficient role for this operation');
-    }
-
-    return membership;
   }
 
   private async ensureOrganizationExists(
@@ -430,5 +398,56 @@ export class OrganizationsService {
 
     const code = error.code;
     return typeof code === 'string' && code === '23505';
+  }
+
+  private async resolveOrganization(lookup: OrgLookup): Promise<Organization> {
+    const organization = await this.db.query.organizations.findFirst({
+      where: lookup.by === 'id' ? { id: lookup.value } : { slug: lookup.value },
+    });
+
+    if (!organization) throw new NotFoundException('Organization not found');
+    return organization;
+  }
+
+  private async requireMinimumRole(
+    lookup: OrgLookup,
+    userId: string,
+    minimumRole: OrganizationRole,
+  ): Promise<{ organization: Organization; membership: OrganizationMember }> {
+    const result = await this.db
+      .select()
+      .from(organizationMembers)
+      .innerJoin(
+        organizations,
+        eq(organizationMembers.organizationId, organizations.id),
+      )
+      .where(
+        and(
+          eq(organizationMembers.userId, userId),
+          lookup.by === 'id'
+            ? eq(organizations.id, lookup.value)
+            : eq(organizations.slug, lookup.value),
+        ),
+      )
+      .limit(1);
+
+    if (!result[0]) {
+      const orgExists = await this.db.query.organizations.findFirst({
+        where:
+          lookup.by === 'id' ? { id: lookup.value } : { slug: lookup.value },
+        columns: { id: true },
+      });
+      if (!orgExists) throw new NotFoundException('Organization not found');
+      throw new ForbiddenException('User is not a member of this organization');
+    }
+
+    const { organization_members: membership, organizations: organization } =
+      result[0];
+
+    if (ROLE_RANK[membership.role] < ROLE_RANK[minimumRole]) {
+      throw new ForbiddenException('Insufficient role for this operation');
+    }
+
+    return { organization, membership };
   }
 }

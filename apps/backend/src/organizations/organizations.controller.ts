@@ -19,7 +19,7 @@ import {
 } from './organizations.dto';
 import { OrganizationsService } from './organizations.service';
 import type { User } from 'better-auth';
-import { ApiBearerAuth } from "@nestjs/swagger";
+import { ApiBearerAuth } from '@nestjs/swagger';
 
 @ApiBearerAuth()
 @Authenticated()
@@ -40,12 +40,15 @@ export class OrganizationsController {
     return this.organizationsService.findAllForUser(user.id);
   }
 
-  @Get(':id')
+  @Get(':slug')
   public async findOneById(
     @CurrentUser() user: User,
-    @Param() params: IdParamDto,
+    @Param('slug') slug: string,
   ) {
-    return this.organizationsService.findOneById(params.id, user.id);
+    return this.organizationsService.findOne(
+      { by: 'slug', value: slug },
+      user.id,
+    );
   }
 
   @Patch(':id')
@@ -54,12 +57,30 @@ export class OrganizationsController {
     @Param() params: IdParamDto,
     @Body() dto: UpdateOrganizationDto,
   ) {
-    return this.organizationsService.update(params.id, user.id, dto);
+    return this.organizationsService.update(
+      { by: 'id', value: params.id },
+      user.id,
+      dto,
+    );
   }
 
   @Delete(':id')
   public async delete(@CurrentUser() user: User, @Param() params: IdParamDto) {
-    return this.organizationsService.delete(params.id, user.id);
+    return this.organizationsService.delete(
+      { by: 'id', value: params.id },
+      user.id,
+    );
+  }
+
+  @Get(':slug/members')
+  public async findMembers(
+    @CurrentUser() user: User,
+    @Param('slug') slug: string,
+  ) {
+    return this.organizationsService.findMembers(
+      { by: 'slug', value: slug },
+      user.id,
+    );
   }
 
   @Post(':id/members')
@@ -68,7 +89,11 @@ export class OrganizationsController {
     @Param() params: IdParamDto,
     @Body() dto: AddMemberDto,
   ) {
-    return this.organizationsService.addMember(params.id, user.id, dto);
+    return this.organizationsService.addMember(
+      { by: 'id', value: params.id },
+      user.id,
+      dto,
+    );
   }
 
   @Delete(':id/members/:userId')
@@ -77,7 +102,7 @@ export class OrganizationsController {
     @Param() params: MemberUserIdParamDto,
   ) {
     return this.organizationsService.removeMember(
-      params.id,
+      { by: 'id', value: params.id },
       user.id,
       params.userId,
     );
@@ -90,7 +115,7 @@ export class OrganizationsController {
     @Body() dto: MemberRoleDto,
   ) {
     return this.organizationsService.updateMemberRole(
-      params.id,
+      { by: 'id', value: params.id },
       user.id,
       params.userId,
       dto.role,

@@ -30,7 +30,6 @@ async function bootstrap() {
       content: cleanedDocument,
       authentication: {
         createAnySecurityScheme: true,
-        preferredSecurityScheme: 'Bearer',
       },
     }),
   );
