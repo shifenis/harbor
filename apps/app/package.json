@@ -15,8 +15,9 @@
   },
   "dependencies": {
     "@faker-js/faker": "^10.3.0",
-    "@repo/ui": "workspace:*",
     "@repo/contracts": "workspace:*",
+    "@repo/env": "workspace:*",
+    "@repo/ui": "workspace:*",
     "@tailwindcss/vite": "^4.1.18",
     "@tanstack/match-sorter-utils": "latest",
     "@tanstack/react-devtools": "latest",
@@ -32,6 +33,7 @@
     "better-auth": "^1.5.3",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "lucide": "^1.27.0",
     "lucide-react": "^0.577.0",
     "motion": "^12.42.2",
     "radix-ui": "^1.6.5",

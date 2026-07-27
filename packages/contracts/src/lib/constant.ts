@@ -1,0 +1,1 @@
+export const AUTH_COOKIE_NAME = 'harbor_auth_token';

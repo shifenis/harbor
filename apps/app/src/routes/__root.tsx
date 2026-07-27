@@ -5,8 +5,11 @@ import { HeadContent, Scripts, createRootRouteWithContext } from "@tanstack/reac
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import TanStackQueryDevtools from "../integrations/tanstack-query/devtools";
 import appCss from "../styles.css?url";
-import "@repo/contracts";
 import { zodConfig } from "@repo/contracts";
+
+// Config globale Zod (locale it + errori custom) applicata all'avvio,
+// sia in SSR sia nel bundle client all'hydration. Idempotente.
+zodConfig();
 
 interface RouterContext {
 	queryClient: QueryClient;
@@ -33,9 +36,6 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 			}
 		]
 	}),
-	beforeLoad: () => {
-		zodConfig();
-	},
 	shellComponent: RootDocument
 });
 

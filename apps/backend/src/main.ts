@@ -1,17 +1,19 @@
 import { NestFactory } from '@nestjs/core';
-import { backendEnv } from '@repo/env';
+import { backendEnv } from '@repo/env/server';
 import { AppModule } from './app.module';
 import { Logger } from '@nestjs/common';
 import { ObfuscatedLogger } from '../common/loggers/obfuscated-logger.service';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { apiReference } from '@scalar/nestjs-api-reference';
 import { cleanupOpenApiDoc, ZodValidationPipe } from 'nestjs-zod';
+import cookieParser from 'cookie-parser';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
     logger: new ObfuscatedLogger(),
   });
 
+  app.use(cookieParser());
   app.useGlobalPipes(new ZodValidationPipe());
 
   const config = new DocumentBuilder()
@@ -27,7 +29,7 @@ async function bootstrap() {
   const cleanedDocument = cleanupOpenApiDoc(document);
 
   app.use(
-    '/reference',
+    '/docs',
     apiReference({
       content: cleanedDocument,
       authentication: {

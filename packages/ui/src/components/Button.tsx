@@ -1,11 +1,19 @@
+import { useLayoutEffect, useEffect, useRef } from "react";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { tv, type VariantProps } from "tailwind-variants";
+import { useMinimumLoading } from "../lib/useMinimumLoading";
+
+const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
+const STEEP = "cubic-bezier(0.85,0,0.15,1)";
+const MORPH_MS = 300;
 
 const button = tv({
 	base:
-		"inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg" +
+		"relative mx-auto inline-flex items-center justify-center gap-2 overflow-hidden whitespace-nowrap rounded-lg" +
 		" " +
-		"font-medium transition-[background-color,transform,border-color,color] duration-150" +
+		"font-medium transition-[border-radius] duration-300" +
+		" " +
+		"motion-reduce:transition-none" +
 		" " +
 		"active:translate-y-px disabled:pointer-events-none disabled:opacity-60 disabled:text-muted select-none",
 	variants: {
@@ -34,12 +42,110 @@ export interface ButtonProps
 	extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "color">, ButtonVariants {
 	children?: ReactNode;
 	className?: string;
+	loading?: boolean;
+	/**
+	 * Minium time in ms to show the loading state, useful to avoid flickering on fast requests. The button will stay in loading state for at least this time, even if the request finishes
+	 * even if the request finishes quickly, maintaining a smooth transition. Default 500ms.
+	 */
+	minLoadingMs?: number;
 }
 
-export const Button = ({ color, size, className, children, ...props }: ButtonProps) => {
+export const Button = ({
+	color,
+	size,
+	className,
+	children,
+	loading = false,
+	minLoadingMs = 500,
+	disabled,
+	...props
+}: ButtonProps) => {
+	const isLoading = useMinimumLoading(loading, minLoadingMs);
+	const ref = useRef<HTMLButtonElement>(null);
+	const animRef = useRef<Animation | null>(null);
+	// Salta l'animazione al primo render (mount) e in SSR: solo i toggle animano.
+	const mounted = useRef(false);
+
+	useIsoLayoutEffect(() => {
+		const el = ref.current;
+		if (!el) return;
+
+		const measureFull = () => {
+			const s = el.style;
+			const w = s.width;
+			const ml = s.marginLeft;
+			const mr = s.marginRight;
+			s.width = "auto";
+			s.marginLeft = "0";
+			s.marginRight = "0";
+			const width = el.offsetWidth;
+			s.width = w;
+			s.marginLeft = ml;
+			s.marginRight = mr;
+			return width;
+		};
+
+		if (!mounted.current) {
+			mounted.current = true;
+			return;
+		}
+
+		const current = el.getBoundingClientRect().width;
+		animRef.current?.cancel();
+
+		const full = measureFull();
+		const square = el.offsetHeight;
+		const to = isLoading ? square : full;
+
+		if (typeof el.animate !== "function") {
+			// Fallback senza WAAPI: applica lo stato finale, niente animazione.
+			el.style.width = isLoading ? `${square}px` : "";
+			return;
+		}
+
+		el.style.width = `${to}px`;
+		const anim = el.animate([{ width: `${current}px` }, { width: `${to}px` }], {
+			duration: MORPH_MS,
+			easing: STEEP,
+			fill: "backwards"
+		});
+		animRef.current = anim;
+		anim.onfinish = () => {
+			if (!isLoading) el.style.width = "";
+			animRef.current = null;
+		};
+
+		return () => {
+			anim.onfinish = null;
+		};
+	}, [isLoading, children, size]);
+
 	return (
-		<button className={button({ color, size, className })} {...props}>
-			{children}
+		<button
+			ref={ref}
+			className={
+				button({ color, size, className }) + (isLoading ? " rounded-lg! animate-spin" : "")
+			}
+			style={{
+				transitionTimingFunction: STEEP,
+				animationDuration: "1.3s",
+				animationDelay: isLoading ? "0.3s" : "0s"
+			}}
+			disabled={disabled || isLoading}
+			aria-busy={isLoading}
+			data-loading={isLoading || undefined}
+			{...props}
+		>
+			<span
+				className={
+					"inline-flex items-center gap-2 transition-[opacity,transform] duration-150 " +
+					"motion-reduce:transition-none " +
+					(isLoading ? "scale-75 opacity-0" : "scale-100 opacity-100")
+				}
+				aria-hidden={isLoading}
+			>
+				{children}
+			</span>
 		</button>
 	);
 };

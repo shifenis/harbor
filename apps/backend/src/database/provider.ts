@@ -1,5 +1,5 @@
 import type { FactoryProvider } from '@nestjs/common';
-import { backendEnv } from '@repo/env';
+import { backendEnv } from '@repo/env/server';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
 import { relations } from './schema/relations';

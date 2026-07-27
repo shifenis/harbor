@@ -4,7 +4,8 @@ import { z } from "zod";
 import { LoginForm } from "./-components/LoginForm";
 
 const loginSearchSchema = z.object({
-	redirect: z.string().optional()
+	redirect: z.string().optional(),
+	reason: z.enum(["expired"]).optional()
 });
 
 export const Route = createFileRoute("/login/")({

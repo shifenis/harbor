@@ -7,6 +7,18 @@ export const signInEmailSchema = z.object({
 
 export type SignInEmailInput = z.infer<typeof signInEmailSchema>;
 
+export const appUserTypeSchema = z.enum(["consulee", "client"]);
+
+export type AppUserType = z.infer<typeof appUserTypeSchema>;
+
+export const meResponseSchema = z.object({
+	id: z.string(),
+	name: z.string().nullable(),
+	type: appUserTypeSchema
+});
+
+export type MeResponse = z.infer<typeof meResponseSchema>;
+
 export const sessionUserSchema = z.object({
 	id: z.string(),
 	email: z.email(),

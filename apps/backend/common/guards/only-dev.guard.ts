@@ -6,8 +6,7 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { DEV_ONLY_KEY } from '../decorators/dev-only.decorator';
-import { backendEnv } from '@repo/env';
-
+import { backendEnv } from '@repo/env/server';
 @Injectable()
 export class InternalAccessGuard implements CanActivate {
   private readonly allowedEnvironments = ['development', 'test'];

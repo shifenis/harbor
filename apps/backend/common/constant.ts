@@ -1,4 +1,4 @@
-import { backendEnv } from "@repo/env";
+import { backendEnv } from '@repo/env/server';
 
 export const DEFAULT_JWK_ALG = 'EdDSA';
 export const DEFAULT_JWK_CRV = 'Ed25519';

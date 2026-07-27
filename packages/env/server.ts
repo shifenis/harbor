@@ -28,15 +28,3 @@ export const backendEnv = createEnv({
 	server,
 	runtimeEnv: buildRuntimeEnv(server)
 });
-
-// NB: Devono sempre iniziare per `CLIENT`
-const client = {
-	CLIENT_PORT: z.coerce.number().default(3000),
-	CLIENT_NODE_ENV: z.enum(ENV_VALUES).default("development")
-} satisfies EnvShape;
-
-export const frontendEnv = createEnv({
-	clientPrefix: "CLIENT_",
-	client,
-	runtimeEnv: buildRuntimeEnv(client)
-});

@@ -8,7 +8,11 @@ import {
   Req,
   Res,
 } from '@nestjs/common';
-import type { SignInEmailInput, SignInEmailResponse } from '@repo/contracts';
+import type {
+  MeResponse,
+  SignInEmailInput,
+  SignInEmailResponse,
+} from '@repo/contracts';
 import { signInEmailSchema } from '@repo/contracts';
 import { type User } from 'better-auth';
 import type { Request, Response } from 'express';
@@ -16,6 +20,7 @@ import { Authenticated } from '../../common/decorators/authenticated.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import { AuthService } from './services/auth.service';
+import { AUTH_COOKIE_NAME } from './constant';
 
 @Controller('auth')
 export class AuthController {
@@ -33,6 +38,13 @@ export class AuthController {
 
     rawResponseHeaders.forEach((value, key) => res.setHeader(key, value));
 
+    res.cookie(AUTH_COOKIE_NAME, user.token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      path: '/',
+      maxAge: 1000 * 60 * 60 * 24, // 24h
+    });
     return user;
   }
 
@@ -44,10 +56,7 @@ export class AuthController {
 
   @Get('me')
   @Authenticated()
-  public async me(
-    @Req() req: Request,
-    @CurrentUser() user: User,
-  ) {
+  public async me(@Req() req: Request, @CurrentUser() user: User): Promise<MeResponse> {
     return this.authService.me(user.id);
   }
 

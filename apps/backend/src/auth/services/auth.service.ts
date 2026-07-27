@@ -6,6 +6,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import {
+  type MeResponse,
   type SignInEmailInput,
   signInEmailResponseSchema,
 } from '@repo/contracts';
@@ -125,7 +126,7 @@ export class AuthService {
     });
   }
 
-  public async me(userid: User['id']) {
+  public async me(userid: User['id']): Promise<MeResponse> {
     try {
       const user = await this.db.query.users.findFirst({
         where: {
@@ -155,7 +156,11 @@ export class AuthService {
         throw new InternalServerErrorException('User type is missing');
       }
 
-      return user;
+      return {
+        id: user.id,
+        name: user.name,
+        type: user.appUser.type,
+      };
     } catch (error) {
       this.logger.error('Failed to fetch user', error);
       if (

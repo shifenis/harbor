@@ -12,6 +12,7 @@ import {
   DEFAULT_JWK_CRV,
   JWT_ISSUER,
 } from '../../../common/constant';
+import { AUTH_COOKIE_NAME } from '../constant';
 
 @Injectable()
 export class JwtGuard implements CanActivate {
@@ -19,7 +20,9 @@ export class JwtGuard implements CanActivate {
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<Request>();
-    const token = this.extractTokenFromHeader(request);
+    const tokenFromCookie = request.cookies?.[AUTH_COOKIE_NAME];
+    const tokenFromHeader = this.extractTokenFromHeader(request);
+    const token = tokenFromCookie ?? tokenFromHeader;
 
     if (!token) {
       throw new UnauthorizedException('Token di autenticazione non trovato');
