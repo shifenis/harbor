@@ -1,11 +1,41 @@
+import { tv, type VariantProps } from "tailwind-variants";
 import { AnchorIcon } from "../icons";
 
-export const Logo = () => (
-	<span className="inline-flex items-center gap-2.5">
-		<span className="grid place-items-center rounded-[7px] bg-white/12 text-white p-1.5">
-			<AnchorIcon className="size-5 text-white" />
-		</span>
+const logo = tv({
+	slots: {
+		root: "inline-flex items-center gap-2.5",
+		icon: "grid place-items-center rounded-[7px] p-1.5",
+		text: "text-[17px] font-semibold tracking-[-0.01em]"
+	},
+	variants: {
+		variant: {
+			light: {
+				icon: "bg-white/12",
+				text: "text-white"
+			},
+			dark: {
+				icon: "bg-primary",
+				text: "text-black"
+			}
+		}
+	},
+	defaultVariants: {
+		variant: "light"
+	}
+});
 
-		<span className="text-[17px] font-semibold tracking-[-0.01em] text-white">Harbor</span>
-	</span>
-);
+export type LogoVariants = VariantProps<typeof logo>;
+export interface LogoProps extends LogoVariants {}
+
+export const Logo = ({ variant }: LogoProps) => {
+	const { root, icon, text } = logo({ variant });
+
+	return (
+		<span className={root()}>
+			<span className={icon()}>
+				<AnchorIcon className="size-5 text-white" />
+			</span>
+			<span className={text()}>Harbor</span>
+		</span>
+	);
+};
