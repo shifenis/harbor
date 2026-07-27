@@ -1,32 +1,198 @@
-/**
- * @repo/ui — token di tema condivisi (Tailwind v4).
- * Font, palette "sea" e raggi. Importabile via `@import "@repo/ui/tailwind/theme.css"`.
- */
-@theme {
-	/* Font */
-	--font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
-		Roboto, Helvetica, Arial, sans-serif;
-	--font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
-		"Liberation Mono", monospace;
+@import "tailwindcss";
 
-	/* Palette "sea" */
-	--color-sea-50: #f0faf9;
-	--color-sea-100: #d7f0ee;
-	--color-sea-200: #b0e2de;
-	--color-sea-300: #7fcfc9;
-	--color-sea-400: #4fb8b2;
-	--color-sea-500: #2f9a94;
-	--color-sea-600: #237c78;
-	--color-sea-700: #1f6360;
-	--color-sea-800: #1d4f4d;
-	--color-sea-900: #1b4241;
+:root,
+[data-theme="light"] {
+	/* raw palette */
+	--white: #ffffff;
 
-	/* Raggi */
-	--radius-2xl: 1rem;
+	--stone-50: #fbfaf8;
+	--stone-100: #f7f6f3;
+	--stone-150: #f3f1ec;
+	--stone-200: #e4e1da;
+	--stone-300: #cfcbc1;
+	--stone-500: #6e7269;
+	--stone-600: #52564f;
+	--stone-700: #3f433d;
+	--stone-900: #1e211f;
+
+	--teal-50: #ecfeff;
+	--teal-300: #a5f3fc;
+	--teal-700: #12564e;
+	--teal-800: #0f4a43;
+	--teal-950: #083344;
+
+	--green-600: #2f7a54;
+	--amber-700: #8a4a22;
+	--red-600: #b4443a;
+	--blue-600: #35657a;
+
+	/* semantic tokens */
+	--background: var(--stone-100);
+	--background-secondary: var(--white);
+	--background-muted: var(--stone-50);
+
+	--foreground: var(--stone-900);
+	--foreground-secondary: var(--stone-600);
+	--foreground-muted: var(--stone-500);
+
+	--card: var(--white);
+	--card-foreground: var(--foreground);
+
+	--popover: var(--white);
+	--popover-foreground: var(--foreground);
+
+	--border: var(--stone-200);
+	--strong: var(--stone-300);
+
+	--input: var(--white);
+	--ring: var(--teal-700);
+
+	--primary: var(--teal-700);
+	--primary-foreground: var(--white);
+
+	--secondary: var(--stone-600);
+	--secondary-foreground: var(--white);
+
+	--muted: var(--stone-150);
+	--muted-foreground: var(--stone-500);
+
+	--accent: var(--amber-700);
+	--accent-foreground: var(--teal-950);
+
+	--success: var(--green-600);
+	--success-foreground: var(--white);
+
+	--warning: var(--amber-700);
+	--warning-foreground: var(--white);
+
+	--error: var(--red-600);
+	--error-foreground: var(--white);
+
+	--info: var(--blue-600);
+	--info-foreground: var(--white);
+
+	--radius: 0.25rem;
 }
 
-/* Token semantici derivati (non-@theme: non generano utilities) */
-:root {
-	--sea-ink: var(--color-sea-900);
-	--sea-ink-soft: var(--color-sea-700);
+[data-theme="dark"] {
+	/* raw palette */
+	--white: #ffffff;
+
+	--stone-950: #101512;
+	--stone-900: #161b18;
+	--stone-850: #1a201d;
+	--stone-800: #232a26;
+	--stone-700: #2a322d;
+	--stone-600: #313a35;
+	--stone-400: #7f8a82;
+	--stone-300: #b3bbb2;
+	--stone-200: #c7cabf;
+	--stone-100: #eef1ec;
+
+	--teal-50: #ecfeff;
+	--teal-500: #2e9c8b;
+
+	--green-500: #49b57e;
+	--amber-500: #c79340;
+	--red-300: #de9288;
+	--blue-400: #69a1bd;
+
+	/* semantic tokens */
+	--background: var(--stone-950);
+	--background-secondary: var(--stone-850);
+	--background-muted: var(--stone-800);
+
+	--foreground: var(--stone-100);
+	--foreground-secondary: var(--stone-300);
+	--foreground-muted: var(--stone-400);
+
+	--card: var(--stone-700);
+	--card-foreground: var(--foreground);
+
+	--popover: var(--stone-700);
+	--popover-foreground: var(--foreground);
+
+	--border: var(--stone-600);
+	--input: var(--stone-900);
+	--ring: var(--teal-500);
+
+	--primary: var(--teal-500);
+	--primary-foreground: var(--white);
+
+	--secondary: var(--stone-200);
+	--secondary-foreground: var(--stone-950);
+
+	--muted: var(--stone-800);
+	--muted-foreground: var(--stone-300);
+
+	--accent: color-mix(in oklab, var(--teal-500) 16%, var(--stone-800));
+	--accent-foreground: var(--teal-50);
+
+	--success: var(--green-500);
+	--success-foreground: var(--stone-950);
+
+	--warning: var(--amber-500);
+	--warning-foreground: var(--stone-950);
+
+	--error: var(--red-300);
+	--error-foreground: var(--stone-950);
+
+	--info: var(--blue-400);
+	--info-foreground: var(--stone-950);
+
+	--radius: 4px;
+}
+
+@theme inline {
+	--color-background: var(--background);
+	--color-background-secondary: var(--background-secondary);
+	--color-background-muted: var(--background-muted);
+
+	--color-foreground: var(--foreground);
+	--color-foreground-secondary: var(--foreground-secondary);
+	--color-foreground-muted: var(--foreground-muted);
+
+	--color-card: var(--card);
+	--color-card-foreground: var(--card-foreground);
+
+	--color-popover: var(--popover);
+	--color-popover-foreground: var(--popover-foreground);
+
+	--color-border: var(--border);
+	--color-input: var(--input);
+	--color-ring: var(--ring);
+
+	--color-primary: var(--primary);
+	--color-primary-hover: color-mix(in oklab, var(--color-primary) 90%, black);
+	--color-primary-foreground: var(--primary-foreground);
+
+	--color-secondary: var(--secondary);
+	--color-secondary-foreground: var(--secondary-foreground);
+
+	--color-muted: var(--muted);
+	--color-muted-foreground: var(--muted-foreground);
+
+	--color-accent: var(--accent);
+	--color-accent-foreground: var(--accent-foreground);
+
+	--color-success: var(--success);
+	--color-success-foreground: var(--success-foreground);
+
+	--color-warning: var(--warning);
+	--color-warning-foreground: var(--warning-foreground);
+
+	--color-error: var(--error);
+	--color-error-foreground: var(--error-foreground);
+
+	--color-info: var(--info);
+	--color-info-foreground: var(--info-foreground);
+
+	--radius-sm: calc(var(--radius) * 0.5); /* 2px */
+	--radius-md: var(--radius); /* 4px */
+	--radius-lg: calc(var(--radius) * 2); /* 8px */
+	--radius-xl: calc(var(--radius) * 3); /* 12px */
+	--radius-2xl: calc(var(--radius) * 4); /* 16px */
+	--radius-3xl: calc(var(--radius) * 6); /* 24px */
+
+	--text-2sm: 12px;
 }

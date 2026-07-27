@@ -6,9 +6,9 @@ export const Route = createFileRoute("/_dashboard/")({
 
 function DashboardHome() {
 	return (
-		<section className="island-shell rounded-2xl p-6 sm:p-8">
+		<section className="island-shell rounded-2xl p-6 sm:p-8 text-">
 			<p className="island-kicker mb-2">Dashboard</p>
-			<h1 className="display-title mb-3 text-3xl font-bold text-[var(--sea-ink)] sm:text-4xl">
+			<h1 className="display-title mb-3 text-3xl font-bold text-(--sea-ink) sm:text-4xl">
 				Overview
 			</h1>
 			<p className="demo-muted m-0 max-w-2xl text-sm">

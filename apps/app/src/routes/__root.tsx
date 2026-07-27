@@ -1,13 +1,12 @@
-import { HeadContent, Scripts, createRootRouteWithContext } from "@tanstack/react-router";
-import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import { TanStackDevtools } from "@tanstack/react-devtools";
 import { HotkeysProvider } from "@tanstack/react-hotkeys";
-
-import TanStackQueryDevtools from "../integrations/tanstack-query/devtools";
-
-import appCss from "../styles.css?url";
-
 import type { QueryClient } from "@tanstack/react-query";
+import { HeadContent, Scripts, createRootRouteWithContext } from "@tanstack/react-router";
+import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
+import TanStackQueryDevtools from "../integrations/tanstack-query/devtools";
+import appCss from "../styles.css?url";
+import "@repo/contracts";
+import { zodConfig } from "@repo/contracts";
 
 interface RouterContext {
 	queryClient: QueryClient;
@@ -34,17 +33,19 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 			}
 		]
 	}),
+	beforeLoad: () => {
+		zodConfig();
+	},
 	shellComponent: RootDocument
 });
 
 function RootDocument({ children }: { children: React.ReactNode }) {
 	return (
-		<html lang="en" suppressHydrationWarning>
+		<html lang="en" suppressHydrationWarning className="bg-background text-foreground">
 			<head>
 				<HeadContent />
-				<link href="/src/styles.css" rel="stylesheet"></link>
 			</head>
-			<body className="font-sans antialiased [overflow-wrap:anywhere] selection:bg-[rgba(79,184,178,0.24)]">
+			<body className="font-sans antialiased wrap-anywhere selection:bg-[rgba(79,184,178,0.24)]">
 				<HotkeysProvider>{children}</HotkeysProvider>
 				<TanStackDevtools
 					config={{

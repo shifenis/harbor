@@ -38,4 +38,5 @@
 // } from './organizations/organizations.dto.ts';
 
 export * from './auth.ts';
+export * from './lib/zodConfig.ts';
 export * from './organizations/organizations.dto.ts';
