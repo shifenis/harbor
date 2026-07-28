@@ -6,6 +6,10 @@ import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import TanStackQueryDevtools from "../integrations/tanstack-query/devtools";
 import appCss from "../styles.css?url";
 import { zodConfig } from "@repo/contracts";
+import { ThemeProvider } from "#/lib/queries/providers/theme-provider";
+import { GenericError } from "#/components/GenericError";
+import { Logo } from "@repo/ui";
+import { TriangleAlertIcon } from "@animateicons/react/lucide";
 
 // Config globale Zod (locale it + errori custom) applicata all'avvio,
 // sia in SSR sia nel bundle client all'hydration. Idempotente.
@@ -36,7 +40,8 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 			}
 		]
 	}),
-	shellComponent: RootDocument
+	shellComponent: RootDocument,
+	notFoundComponent: () => <GenericError errorCode={404} goBackUrl="/" />
 });
 
 function RootDocument({ children }: { children: React.ReactNode }) {
@@ -46,7 +51,9 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 				<HeadContent />
 			</head>
 			<body className="font-sans antialiased wrap-anywhere selection:bg-[rgba(79,184,178,0.24)]">
-				<HotkeysProvider>{children}</HotkeysProvider>
+				<HotkeysProvider>
+					<ThemeProvider defaultTheme="light">{children}</ThemeProvider>
+				</HotkeysProvider>
 				<TanStackDevtools
 					config={{
 						position: "bottom-right"

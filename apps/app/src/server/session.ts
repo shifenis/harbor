@@ -1,13 +1,11 @@
-import { type MeResponse } from "@repo/contracts";
+import type { MeResponse } from "@repo/contracts";
 import { AUTH_COOKIE_NAME } from "@repo/contracts/lib";
 import { frontendEnv } from "@repo/env/client";
 import { createServerFn } from "@tanstack/react-start";
-import { getRequestHeader } from "@tanstack/react-start/server";
 
-export function readSessionToken(): string | null {
-	const header = getRequestHeader("cookie");
-	if (!header) return null;
-	for (const part of header.split(/;\s*/)) {
+function parseTokenFromCookie(cookieHeader: string | undefined): string | null {
+	if (!cookieHeader) return null;
+	for (const part of cookieHeader.split(/;\s*/)) {
 		const eq = part.indexOf("=");
 		if (eq === -1) continue;
 		if (part.slice(0, eq) === AUTH_COOKIE_NAME) return part.slice(eq + 1);
@@ -15,7 +13,6 @@ export function readSessionToken(): string | null {
 	return null;
 }
 
-/** Estrae il claim `exp` (secondi epoch) dal payload di un JWT, senza verificare la firma. */
 function readJwtExp(token: string): number | null {
 	const parts = token.split(".");
 	if (parts.length !== 3) return null;
@@ -31,33 +28,21 @@ function readJwtExp(token: string): number | null {
 
 export type SessionState = "valid" | "expired" | "none";
 
-/**
- * Legge il cookie di sessione (httpOnly) lato server e ne classifica lo stato.
- * Il cookie ha `maxAge` più lungo della scadenza del JWT, così un token scaduto
- * raggiunge comunque il server e possiamo distinguere "expired" da "none".
- */
-export const getSessionState = createServerFn().handler((): SessionState => {
-	const token = readSessionToken();
+export const getSessionState = createServerFn().handler(async (): Promise<SessionState> => {
+	const { getRequestHeader } = await import("@tanstack/react-start/server");
+	const token = parseTokenFromCookie(getRequestHeader("cookie"));
 	if (!token) return "none";
 	const exp = readJwtExp(token);
 	if (exp === null) return "expired";
 	return exp * 1000 > Date.now() ? "valid" : "expired";
 });
 
-/**
- * Recupera i dati dell'utente corrente da `/auth/me` lato server, inoltrando
- * il cookie httpOnly al backend. Necessario perché il prefetch in `beforeLoad`
- * gira anche in SSR, dove un fetch relativo non avrebbe un host valido.
- */
 export const getMe = createServerFn().handler(async (): Promise<MeResponse> => {
-	const token = readSessionToken();
+	const { getRequestHeader } = await import("@tanstack/react-start/server");
+	const token = parseTokenFromCookie(getRequestHeader("cookie"));
 	if (!token) throw new Error("Unauthorized");
 
-	return await fetch(`${frontendEnv.CLIENT_SERVER_URL}/auth/me`, {
-		headers: {
-			cookie: `${AUTH_COOKIE_NAME}=${token}`
-		}
-	}).then((res) => {
-		return res.json();
-	});
+	return fetch(`${frontendEnv.CLIENT_SERVER_URL}/auth/me`, {
+		headers: { cookie: `${AUTH_COOKIE_NAME}=${token}` }
+	}).then((res) => res.json());
 });

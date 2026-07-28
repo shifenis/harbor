@@ -1,10 +1,10 @@
 import { meQuery } from "#/lib/queries/auth";
-import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
 import { getSessionState } from "#/server/session";
-import { Link } from "@tanstack/react-router";
-import { Logo } from "@repo/ui";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { HamburgerIcon } from "lucide-react";
+import { Sidebar } from "./-components/Sidebar";
+import { ThemeSwitcher } from "#/components/ThemeSwitcher";
 
 export const Route = createFileRoute("/_dashboard")({
 	beforeLoad: async ({ context, location }) => {
@@ -24,19 +24,9 @@ export const Route = createFileRoute("/_dashboard")({
 });
 
 function DashboardHome() {
-	const { data: me } = useSuspenseQuery(meQuery());
 	return (
 		<div className="flex h-screen overflow-hidden bg-background">
-			<aside className="flex flex-col border-r border-border bg-background-muted transition-[width] duration-200 w-64">
-				<div className="flex h-16 shrink-0 items-center border-b border-border px-5">
-					<Logo variant="dark" />
-				</div>
-				<nav className="flex-1 space-y-0.5 overflow-y-auto px-2 pt-4">
-					<Link className="text-sm text-slate-700 hover:text-slate-900" to={"/team"}>
-						Organizzazioni
-					</Link>
-				</nav>
-			</aside>
+			<Sidebar />
 			<div className="flex flex-1 flex-col overflow-hidden">
 				<header className="flex h-16 shrink-0 items-center justify-between border-b border-border bg-background-muted px-6">
 					<div className="flex items-center gap-3">
@@ -61,24 +51,13 @@ function DashboardHome() {
 							</svg>
 						</button>
 						<h1 className="text-[24px] font-semibold tracking-[-0.01em] text-text-primary">
+							{/* TODO: RETRIEVE THIS FROM ROUTE */}
 							Panoramica
 						</h1>
 					</div>
-					<div className="flex items-center gap-1">
-						<button
-							aria-label="Passa al tema scuro"
-							className="grid size-9 place-items-center rounded-btn text-text-secondary transition-colors hover:bg-surface-2 hover:text-text-primary"
-						>
-							<svg
-								xmlns="http://www.w3.org/2000/svg"
-								width="18"
-								height="18"
-								fill="currentColor"
-								viewBox="0 0 256 256"
-							>
-								<path d="M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z"></path>
-							</svg>
-						</button>
+					<div className="flex items-center gap-2">
+						<ThemeSwitcher />
+
 						<button
 							className="grid size-9 place-items-center rounded-btn text-text-secondary transition-colors hover:bg-surface-2 hover:text-text-primary"
 							aria-label="Notifiche"

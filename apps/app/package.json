@@ -14,6 +14,7 @@
     "check-types": "tsc --noEmit"
   },
   "dependencies": {
+    "@animateicons/react": "^0.3.5",
     "@faker-js/faker": "^10.3.0",
     "@repo/contracts": "workspace:*",
     "@repo/env": "workspace:*",
