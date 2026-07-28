@@ -2,16 +2,7 @@ import type { MeResponse } from "@repo/contracts";
 import { AUTH_COOKIE_NAME } from "@repo/contracts/lib";
 import { frontendEnv } from "@repo/env/client";
 import { createServerFn } from "@tanstack/react-start";
-
-function parseTokenFromCookie(cookieHeader: string | undefined): string | null {
-	if (!cookieHeader) return null;
-	for (const part of cookieHeader.split(/;\s*/)) {
-		const eq = part.indexOf("=");
-		if (eq === -1) continue;
-		if (part.slice(0, eq) === AUTH_COOKIE_NAME) return part.slice(eq + 1);
-	}
-	return null;
-}
+import { parseTokenFromCookie } from "./utils.server";
 
 function readJwtExp(token: string): number | null {
 	const parts = token.split(".");
@@ -45,4 +36,9 @@ export const getMe = createServerFn().handler(async (): Promise<MeResponse> => {
 	return fetch(`${frontendEnv.CLIENT_SERVER_URL}/auth/me`, {
 		headers: { cookie: `${AUTH_COOKIE_NAME}=${token}` }
 	}).then((res) => res.json());
+});
+
+export const isConsulee = createServerFn().handler(async (): Promise<boolean> => {
+	const me = await getMe();
+	return me.type === "consulee";
 });

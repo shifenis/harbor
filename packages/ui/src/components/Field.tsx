@@ -1,5 +1,5 @@
 import { forwardRef, useId } from "react";
-import { cn } from "tailwind-variants";
+import { cn } from "../lib/cn";
 
 type FieldProps = React.InputHTMLAttributes<HTMLInputElement> & {
 	label: string;
@@ -16,8 +16,6 @@ export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field(
 	const inputId = id ?? auto;
 	const hintId = `${inputId}-hint`;
 	const errId = `${inputId}-err`;
-
-
 
 	return (
 		<div className="grid gap-2">

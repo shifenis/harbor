@@ -1,10 +1,9 @@
+import { ThemeSwitcher } from "#/components/ThemeSwitcher";
 import { meQuery } from "#/lib/queries/auth";
 import { getSessionState } from "#/server/session";
-import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { HamburgerIcon } from "lucide-react";
 import { Sidebar } from "./-components/Sidebar";
-import { ThemeSwitcher } from "#/components/ThemeSwitcher";
 
 export const Route = createFileRoute("/_dashboard")({
 	beforeLoad: async ({ context, location }) => {
@@ -28,7 +27,7 @@ function DashboardHome() {
 		<div className="flex h-screen overflow-hidden bg-background">
 			<Sidebar />
 			<div className="flex flex-1 flex-col overflow-hidden">
-				<header className="flex h-16 shrink-0 items-center justify-between border-b border-border bg-background-muted px-6">
+				<header className="flex h-16 shrink-0 items-center justify-between border-b border-border bg-background-secondary px-6">
 					<div className="flex items-center gap-3">
 						<button
 							className="grid size-9 place-items-center rounded-btn text-text-secondary transition-colors hover:bg-surface-2 hover:text-text-primary lg:hidden"
@@ -79,7 +78,7 @@ function DashboardHome() {
 						/>
 					</div>
 				</header>
-				<main className="flex-1 overflow-y-auto px-8 py-6">
+				<main className="flex-1 overflow-y-auto px-8 py-6 bg-background">
 					<Outlet />
 				</main>
 			</div>

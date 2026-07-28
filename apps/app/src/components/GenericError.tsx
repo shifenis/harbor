@@ -1,5 +1,5 @@
 import { TriangleAlertIcon, type TriangleAlertIconHandle } from "@animateicons/react/lucide";
-import { Button } from "@repo/ui";
+import { Button, cn } from "@repo/ui";
 import { useCanGoBack, useRouter } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 
@@ -9,9 +9,17 @@ type ForbiddenProps = {
 	errorCode: number;
 	title?: string;
 	icon?: React.ReactNode;
+	className?: string;
 };
 const timeout = 3000; // 3 second delay before animating the icon
-export function GenericError({ children, goBackUrl, errorCode, title, icon }: ForbiddenProps) {
+export function GenericError({
+	children,
+	goBackUrl,
+	errorCode,
+	title,
+	icon,
+	className
+}: ForbiddenProps) {
 	const router = useRouter();
 	const canGoBack = useCanGoBack();
 	const iconRef = useRef<TriangleAlertIconHandle>(null);
@@ -27,8 +35,10 @@ export function GenericError({ children, goBackUrl, errorCode, title, icon }: Fo
 	}, []);
 
 	return (
-		<div className="flex min-h-screen w-full flex-col bg-[#fcfcfc] text-[#111111] antialiased selection:bg-[#111111] selection:text-[#fcfcfc]">
-			<main className="flex flex-1 flex-col justify-center px-6 py-12 sm:px-12 lg:px-24">
+		<div
+			className={cn("flex h-full w-full flex-col antialiased overflow-y-hidden", className)}
+		>
+			<div className="flex flex-1 flex-col justify-center px-6 py-12 sm:px-12 lg:px-24">
 				<div className="max-w-2xl">
 					<div className="text-[8rem] font-black leading-none tracking-tighter text-primary sm:text-[12rem] select-none">
 						{errorCode}
@@ -61,11 +71,11 @@ export function GenericError({ children, goBackUrl, errorCode, title, icon }: Fo
 								router.navigate({ to: goBackUrl ?? "/" });
 							}}
 						>
-							{canGoBack ? "Go Back" : "Go Home"}
+							{canGoBack ? "Torna indietro" : "Vai alla Panoramica"}
 						</Button>
 					</div>
 				</div>
-			</main>
+			</div>
 		</div>
 	);
 }
