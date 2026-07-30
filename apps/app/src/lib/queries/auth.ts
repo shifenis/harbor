@@ -1,6 +1,6 @@
 import type { SignInEmailInput, SignInEmailResponse } from "@repo/contracts";
-import { queryOptions } from "@tanstack/react-query";
-import { getMe } from "#/server/session";
+import { mutationOptions, queryOptions } from "@tanstack/react-query";
+import { getMe, logout } from "#/server/session";
 
 export function meQuery() {
 	return queryOptions({
@@ -32,4 +32,12 @@ export async function auth(body: SignInEmailInput): Promise<SignInEmailResponse>
 	}
 
 	return response.json();
+}
+
+export function logoutMutation() {
+  return mutationOptions({
+    mutationFn: logout
+    onSuccess: async () => {
+    }
+  });
 }

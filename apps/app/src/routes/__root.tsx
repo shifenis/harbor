@@ -1,3 +1,6 @@
+import { GenericError } from "#/components/GenericError";
+import { ThemeProvider } from "#/lib/queries/providers/theme-provider";
+import { zodConfig } from "@repo/contracts";
 import { TanStackDevtools } from "@tanstack/react-devtools";
 import { HotkeysProvider } from "@tanstack/react-hotkeys";
 import type { QueryClient } from "@tanstack/react-query";
@@ -5,11 +8,6 @@ import { HeadContent, Scripts, createRootRouteWithContext } from "@tanstack/reac
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import TanStackQueryDevtools from "../integrations/tanstack-query/devtools";
 import appCss from "../styles.css?url";
-import { zodConfig } from "@repo/contracts";
-import { ThemeProvider } from "#/lib/queries/providers/theme-provider";
-import { GenericError } from "#/components/GenericError";
-import { Logo } from "@repo/ui";
-import { TriangleAlertIcon } from "@animateicons/react/lucide";
 
 // Config globale Zod (locale it + errori custom) applicata all'avvio,
 // sia in SSR sia nel bundle client all'hydration. Idempotente.

@@ -1,8 +1,11 @@
+import { Dropdown } from "#/components/Dropdown";
+import { logout } from "#/lib/queries/auth";
 import { useSideBar } from "#/lib/queries/providers/sidebar-provider";
 import { Settings01Icon } from "@animateicons/react/huge";
-import { Button, cn, Logo } from "@repo/ui";
-import { Link, useRouter, type LinkProps, type RegisteredRouter } from "@tanstack/react-router";
-import { Users } from "lucide-react";
+import { cn, Logo } from "@repo/ui";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Link, useRouter, useNavigate, type LinkProps, type RegisteredRouter } from "@tanstack/react-router";
+import { LogOut, Settings, Users } from "lucide-react";
 import type { ComponentType } from "react";
 
 type SidebarElement = {
@@ -50,11 +53,60 @@ export const Sidebar = () => {
 				))}
 			</nav>
 			<div className="flex flex-row items-center gap-2 border-t border-border p-3 justify-end">
-				<Button color="ghost" aria-label="Impostazioni">
-					<Settings01Icon className="text-foreground size-8" />
-				</Button>
+				<SettingsMenu />
 			</div>
 		</aside>
+	);
+};
+
+const SettingsMenu = () => {
+	const navigate = useNavigate();
+	const queryClient = useQueryClient();
+
+	const { mutate: signOut, isPending } = useMutation({
+		mutationFn: logout,
+		mutationKey: ["logout"],
+		onSuccess: () => {
+			queryClient.clear();
+			navigate({ to: "/login", replace: true });
+		}
+	});
+
+	return (
+		<Dropdown.Root>
+			<Dropdown.Trigger asChild>
+				<button
+					type="button"
+					aria-label="Impostazioni"
+					disabled={isPending}
+					className={cn(
+						"grid size-8 cursor-pointer place-items-center rounded-md text-foreground",
+						"outline-ring transition-colors duration-100 hover:bg-muted",
+						"focus-visible:outline-2 focus-visible:outline-offset-2",
+						"data-[state=open]:bg-muted"
+					)}
+				>
+					<Settings01Icon className="size-5" />
+				</button>
+			</Dropdown.Trigger>
+
+			<Dropdown.Popover align="end" side="top">
+				<Dropdown.Menu>
+					<Dropdown.SectionHeader>Impostazioni</Dropdown.SectionHeader>
+					<Dropdown.Item
+						icon={Settings}
+						label="Preferenze"
+						onSelect={() => navigate({ to: "/" })}
+					/>
+					<Dropdown.Separator />
+					<Dropdown.Item
+						icon={LogOut}
+						label="Esci"
+						onSelect={() => signOut()}
+					/>
+				</Dropdown.Menu>
+			</Dropdown.Popover>
+		</Dropdown.Root>
 	);
 };
 

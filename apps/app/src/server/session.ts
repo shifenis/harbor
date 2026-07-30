@@ -19,23 +19,34 @@ function readJwtExp(token: string): number | null {
 
 export type SessionState = "valid" | "expired" | "none";
 
-export const getSessionState = createServerFn().handler(async (): Promise<SessionState> => {
+const getToken = async () => {
 	const { getRequestHeader } = await import("@tanstack/react-start/server");
 	const token = parseTokenFromCookie(getRequestHeader("cookie"));
-	if (!token) return "none";
+	if (!token) throw new Error("Unauthorized");
+	return token;
+};
+
+export const getSessionState = createServerFn().handler(async (): Promise<SessionState> => {
+	const token = await getToken();
 	const exp = readJwtExp(token);
 	if (exp === null) return "expired";
 	return exp * 1000 > Date.now() ? "valid" : "expired";
 });
 
 export const getMe = createServerFn().handler(async (): Promise<MeResponse> => {
-	const { getRequestHeader } = await import("@tanstack/react-start/server");
-	const token = parseTokenFromCookie(getRequestHeader("cookie"));
-	if (!token) throw new Error("Unauthorized");
+	const token = await getToken();
 
 	return fetch(`${frontendEnv.CLIENT_SERVER_URL}/auth/me`, {
 		headers: { cookie: `${AUTH_COOKIE_NAME}=${token}` }
 	}).then((res) => res.json());
+});
+
+export const logout = createServerFn().handler(async (): Promise<void> => {
+	const token = await getToken();
+  await fetch(`${frontendEnv.CLIENT_SERVER_URL}/auth/logout`, {
+    method: "POST",
+    headers: { cookie: `${AUTH_COOKIE_NAME}=${token}` }
+  });
 });
 
 export const isConsulee = createServerFn().handler(async (): Promise<boolean> => {
