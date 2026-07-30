@@ -43,15 +43,20 @@ export class AuthController {
   }
 
   @Post('logout')
-  async logout(@Req() req: Request, @Res() res: Response) {
-    await this.authService.logout(req);
+  @HttpCode(HttpStatus.OK)
+  async logout(
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<void> {
+    const response = await this.authService.logout(req);
+
+    response.headers.forEach((value, key) => res.setHeader(key, value));
     res.clearCookie(AUTH_COOKIE_NAME, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'lax',
       path: '/',
     });
-    res.status(HttpStatus.OK).send();
   }
 
   @Get('me')

@@ -1,5 +1,5 @@
 import { Dropdown } from "#/components/Dropdown";
-import { logout } from "#/lib/queries/auth";
+import { logout, useLogout } from "#/lib/queries/auth";
 import { useSideBar } from "#/lib/queries/providers/sidebar-provider";
 import { Settings01Icon } from "@animateicons/react/huge";
 import { cn, Logo } from "@repo/ui";
@@ -61,16 +61,7 @@ export const Sidebar = () => {
 
 const SettingsMenu = () => {
 	const navigate = useNavigate();
-	const queryClient = useQueryClient();
-
-	const { mutate: signOut, isPending } = useMutation({
-		mutationFn: logout,
-		mutationKey: ["logout"],
-		onSuccess: () => {
-			queryClient.clear();
-			navigate({ to: "/login", replace: true });
-		}
-	});
+  const { mutate: signOut, isPending } = useLogout();
 
 	return (
 		<Dropdown.Root>

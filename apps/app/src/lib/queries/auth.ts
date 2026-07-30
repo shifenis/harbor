@@ -1,6 +1,7 @@
 import type { SignInEmailInput, SignInEmailResponse } from "@repo/contracts";
-import { mutationOptions, queryOptions } from "@tanstack/react-query";
-import { getMe, logout } from "#/server/session";
+import { queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
+import { getMe } from "#/server/session";
 
 export function meQuery() {
 	return queryOptions({
@@ -34,10 +35,28 @@ export async function auth(body: SignInEmailInput): Promise<SignInEmailResponse>
 	return response.json();
 }
 
-export function logoutMutation() {
-  return mutationOptions({
-    mutationFn: logout
-    onSuccess: async () => {
-    }
-  });
+export async function logout(): Promise<void> {
+	const response = await fetch("/auth/logout", {
+		method: "POST",
+		credentials: "include"
+	});
+
+	if (!response.ok) {
+		throw new Error("Logout fallito");
+	}
+}
+
+export function useLogout() {
+	const queryClient = useQueryClient();
+	const navigate = useNavigate();
+
+	return useMutation({
+		mutationFn: logout,
+		mutationKey: ["logout"],
+		onSuccess: async () => {
+			queryClient.removeQueries({ queryKey: meQuery().queryKey });
+			await queryClient.invalidateQueries({ queryKey: meQuery().queryKey });
+			await navigate({ to: "/login", replace: true });
+		}
+	});
 }
