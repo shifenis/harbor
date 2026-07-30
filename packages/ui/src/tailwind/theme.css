@@ -72,6 +72,7 @@
 	--info-foreground: var(--white);
 
 	--radius: 0.25rem;
+  --text-md: 14px;
 }
 
 [data-theme="dark"] {

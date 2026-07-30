@@ -12,7 +12,6 @@ export const SideBarProvider = ({ children }: { children: React.ReactNode }) => 
 	const [isCollapsed, setIsCollapsed] = useState(localStorage.getItem(STORAGE_KEY) === "true");
 
 	const toggle = () => {
-    console.log("toggle sidebar");
 		setIsCollapsed((prev) => {
 			const newValue = !prev;
 			localStorage.setItem(STORAGE_KEY, newValue.toString());

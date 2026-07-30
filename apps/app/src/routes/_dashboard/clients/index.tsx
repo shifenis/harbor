@@ -13,7 +13,6 @@ export const Route = createFileRoute("/_dashboard/clients/")({
 		const session = await getMe();
 		assertSufficientRole(session.type, "consulee");
 		const response = await context.queryClient.ensureQueryData(organizationsQuery());
-		console.log(response);
 		if (response.length === 0) {
 			throw notFound();
 		}

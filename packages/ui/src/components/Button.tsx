@@ -27,8 +27,8 @@ const button = tv({
       link: "text-primary hover:text-primary-hover disabled:text-muted px-0!"
 		},
 		size: {
-			sm: "h-9 px-3.5 text-[13px]",
-			md: "h-11 px-5 text-[14px]",
+			sm: "h-9 px-3.5 text-2sm",
+			md: "h-11 px-5 text-sm",
 			lg: "h-12 px-6 text-base"
 		}
 	},

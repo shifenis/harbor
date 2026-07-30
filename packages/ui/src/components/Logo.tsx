@@ -5,7 +5,7 @@ const logo = tv({
 	slots: {
 		root: "inline-flex items-center gap-2.5",
 		icon: "grid place-items-center rounded-[7px] p-1.5",
-		text: "text-[17px] font-semibold tracking-[-0.01em]"
+		text: "whitespace-nowrap text-[17px] font-semibold tracking-[-0.01em] transition-opacity duration-150"
 	},
 	variants: {
 		variant: {
@@ -17,10 +17,15 @@ const logo = tv({
 				icon: "bg-primary",
 				text: "text-black"
 			}
+		},
+		showText: {
+			true: { text: "opacity-100 delay-150" },
+			false: { text: "w-0 overflow-hidden opacity-0" }
 		}
 	},
 	defaultVariants: {
-		variant: "light"
+		variant: "light",
+		showText: true
 	}
 });
 
@@ -30,14 +35,14 @@ export interface LogoProps extends LogoVariants {
 }
 
 export const Logo = ({ variant, showText = true }: LogoProps) => {
-	const { root, icon, text } = logo({ variant });
+	const { root, icon, text } = logo({ variant, showText });
 
 	return (
 		<span className={root()}>
 			<span className={icon()}>
 				<AnchorIcon className="size-5 text-white" />
 			</span>
-			{showText && <span className={text()}>Harbor</span>}
+			<span className={text()}>Harbor</span>
 		</span>
 	);
 };
