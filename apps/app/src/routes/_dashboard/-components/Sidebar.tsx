@@ -1,5 +1,6 @@
+import { useSideBar } from "#/lib/queries/providers/sidebar-provider";
 import { Settings01Icon as SettingsIcon } from "@animateicons/react/huge";
-import { Button, Logo } from "@repo/ui";
+import { Button, cn, Logo } from "@repo/ui";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
@@ -10,6 +11,9 @@ type SidebarElement = {
 };
 
 export const Sidebar = () => {
+	const { isCollapsed } = useSideBar();
+	console.log("🚀 ~ Sidebar ~ isCollapsed:", isCollapsed);
+
 	const consuleeLinks: Array<SidebarElement> = [
 		{
 			label: "Clienti",
@@ -19,10 +23,19 @@ export const Sidebar = () => {
 	];
 
 	return (
-		<aside className="flex flex-col border-r border-border bg-background-secondary transition-[width] duration-200 w-64">
-			<div className="flex h-16 shrink-0 items-center border-b border-border px-5">
+		<aside
+			className={cn(
+				`flex flex-col border-r border-border bg-background-secondary transition-[width] duration-200 ${isCollapsed ? "w-14" : "w-64"}`
+			)}
+		>
+			<div
+				className={cn(
+					"flex h-16 shrink-0 items-center border-b border-border",
+					isCollapsed ? "justify-center px-2" : "px-5"
+				)}
+			>
 				<Link to={"/"}>
-					<Logo variant="dark" />
+					<Logo variant="dark" showText={!isCollapsed} />
 				</Link>
 			</div>
 			<nav className="flex-1 space-y-0.5 overflow-y-auto px-2 pt-4">

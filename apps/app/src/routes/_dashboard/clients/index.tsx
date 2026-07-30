@@ -2,11 +2,10 @@ import { GenericError } from "#/components/GenericError";
 import { organizationsQuery } from "#/lib/queries/organizations";
 import { assertSufficientRole, ForbiddenError } from "#/lib/utils/error";
 import { getMe } from "#/server/session";
+import { InfoIcon } from "@animateicons/react/lucide";
+import { Button } from "@repo/ui";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { InfoIcon, type InfoIconHandle } from "@animateicons/react/lucide";
-import { useRef } from "react";
-import { Button } from "@repo/ui";
 
 export const Route = createFileRoute("/_dashboard/clients/")({
 	component: RouteComponent,

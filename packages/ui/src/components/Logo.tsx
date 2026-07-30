@@ -25,9 +25,11 @@ const logo = tv({
 });
 
 export type LogoVariants = VariantProps<typeof logo>;
-export interface LogoProps extends LogoVariants {}
+export interface LogoProps extends LogoVariants {
+  showText?: boolean;
+}
 
-export const Logo = ({ variant }: LogoProps) => {
+export const Logo = ({ variant, showText = true }: LogoProps) => {
 	const { root, icon, text } = logo({ variant });
 
 	return (
@@ -35,7 +37,7 @@ export const Logo = ({ variant }: LogoProps) => {
 			<span className={icon()}>
 				<AnchorIcon className="size-5 text-white" />
 			</span>
-			<span className={text()}>Harbor</span>
+			{showText && <span className={text()}>Harbor</span>}
 		</span>
 	);
 };
