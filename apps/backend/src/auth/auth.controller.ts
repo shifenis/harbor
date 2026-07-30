@@ -8,19 +8,13 @@ import {
   Req,
   Res,
 } from '@nestjs/common';
-import type {
-  MeResponse,
-  SignInEmailInput,
-  SignInEmailResponse,
-} from '@repo/contracts';
-import { signInEmailSchema } from '@repo/contracts';
 import { type User } from 'better-auth';
 import type { Request, Response } from 'express';
 import { Authenticated } from '../../common/decorators/authenticated.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
-import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
-import { AuthService } from './services/auth.service';
+import { MeResponseDto, SignInEmailDto, SignInEmailResponseDto } from "./auth.dto";
 import { AUTH_COOKIE_NAME } from './constant';
+import { AuthService } from './services/auth.service';
 
 @Controller('auth')
 export class AuthController {
@@ -29,10 +23,10 @@ export class AuthController {
   @Post('sign-in/email')
   @HttpCode(HttpStatus.OK)
   public async signIn(
-    @Body(new ZodValidationPipe(signInEmailSchema)) body: SignInEmailInput,
+    @Body() body: SignInEmailDto,
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
-  ): Promise<SignInEmailResponse> {
+  ): Promise<SignInEmailResponseDto> {
     const response = await this.authService.signIn(body, req);
     const { rawResponseHeaders, user } = response;
 
@@ -56,7 +50,7 @@ export class AuthController {
 
   @Get('me')
   @Authenticated()
-  public async me(@Req() req: Request, @CurrentUser() user: User): Promise<MeResponse> {
+  public async me(@CurrentUser() user: User): Promise<MeResponseDto> {
     return this.authService.me(user.id);
   }
 
