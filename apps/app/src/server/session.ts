@@ -27,7 +27,9 @@ const getToken = async () => {
 };
 
 export const getSessionState = createServerFn().handler(async (): Promise<SessionState> => {
-	const token = await getToken();
+	const { getRequestHeader } = await import("@tanstack/react-start/server");
+	const token = parseTokenFromCookie(getRequestHeader("cookie"));
+	if (!token) return "none";
 	const exp = readJwtExp(token);
 	if (exp === null) return "expired";
 	return exp * 1000 > Date.now() ? "valid" : "expired";

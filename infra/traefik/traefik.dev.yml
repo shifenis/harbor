@@ -1,0 +1,18 @@
+# Static config Traefik — sviluppo
+api:
+  dashboard: true
+  insecure: true # dashboard su :8080 senza auth — SOLO dev
+
+entryPoints:
+  web:
+    address: ":80"
+
+providers:
+  docker:
+    watch: true
+    exposedByDefault: false # solo container con label traefik.enable=true
+
+log:
+  level: INFO
+
+accessLog: {}

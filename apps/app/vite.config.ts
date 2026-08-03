@@ -17,11 +17,18 @@ const config = defineConfig({
 		}
 	},
 	server: {
+		host: true, // ascolta su 0.0.0.0 dentro il container
+		port: 3000,
 		proxy: {
 			"/auth": {
 				target: serverUrl,
 				changeOrigin: true
 			}
+		},
+		watch: {
+			// polling necessario per HMR affidabile su bind-mount Docker (macOS/Windows)
+			usePolling: true,
+			interval: 300
 		}
 	},
 	plugins: [devtools(), tailwindcss(), tanstackStart(), viteReact()]

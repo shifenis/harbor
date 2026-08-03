@@ -1,0 +1,121 @@
+name: harbor-prod
+
+services:
+  traefik:
+    image: traefik:v3.3
+    container_name: harbor-traefik
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    command:
+      - "--providers.docker=true"
+      - "--providers.docker.exposedbydefault=false"
+      - "--entrypoints.web.address=:80"
+      - "--entrypoints.websecure.address=:443"
+      - "--certificatesresolvers.le.acme.email=admin@example.com"
+      - "--certificatesresolvers.le.acme.storage=/acme/acme.json"
+      - "--certificatesresolvers.le.acme.httpchallenge.entrypoint=web"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - harbor_acme:/acme
+    networks:
+      - harbor
+
+  postgres:
+    image: postgres:17-alpine
+    container_name: harbor-postgres
+    restart: unless-stopped
+    env_file: .env.docker
+    volumes:
+      - harbor_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - harbor
+
+  valkey:
+    image: valkey/valkey:8-alpine
+    container_name: harbor-valkey
+    restart: unless-stopped
+    volumes:
+      - harbor_valkey_data:/data
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - harbor
+
+  migrate:
+    build:
+      context: .
+      dockerfile: apps/backend/Dockerfile
+      target: build
+    container_name: harbor-migrate
+    env_file: .env.docker
+    working_dir: /app/apps/backend
+    command: ["pnpm", "db:migrate"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+    networks:
+      - harbor
+
+  backend:
+    build:
+      context: .
+      dockerfile: apps/backend/Dockerfile
+      target: prod
+    container_name: harbor-backend
+    restart: unless-stopped
+    env_file: .env.docker
+    depends_on:
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.backend.rule=Host(`${DOMAIN}`) && (PathPrefix(`/auth`) || PathPrefix(`/organizations`) || PathPrefix(`/healthz`) || PathPrefix(`/db`) || PathPrefix(`/docs`))"
+      - "traefik.http.routers.backend.entrypoints=websecure"
+      - "traefik.http.routers.backend.tls.certresolver=le"
+      - "traefik.http.services.backend.loadbalancer.server.port=3004"
+    networks:
+      - harbor
+
+  app:
+    build:
+      context: .
+      dockerfile: apps/app/Dockerfile
+      target: prod
+    container_name: harbor-app
+    restart: unless-stopped
+    env_file: .env.docker
+    depends_on:
+      - backend
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.app.rule=Host(`${DOMAIN}`)"
+      - "traefik.http.routers.app.entrypoints=websecure"
+      - "traefik.http.routers.app.tls.certresolver=le"
+      - "traefik.http.routers.app.priority=1"
+      - "traefik.http.services.app.loadbalancer.server.port=3000"
+    networks:
+      - harbor
+
+volumes:
+  harbor_postgres_data:
+  harbor_valkey_data:
+  harbor_acme:
+
+networks:
+  harbor:
+    driver: bridge

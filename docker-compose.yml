@@ -1,0 +1,106 @@
+name: harbor
+
+services:
+  traefik:
+    image: traefik:v3.7
+    container_name: harbor-traefik
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "8080:8080" # dashboard dev
+    volumes:
+      - ./infra/traefik/traefik.dev.yml:/etc/traefik/traefik.yml:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - harbor
+
+  postgres:
+    image: postgres:17-alpine
+    container_name: harbor-postgres
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    env_file: .env.docker
+    volumes:
+      - harbor_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - harbor
+
+  valkey:
+    image: valkey/valkey:8-alpine
+    container_name: harbor-valkey
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - harbor_valkey_data:/data
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - harbor
+
+  backend:
+    build:
+      context: .
+      dockerfile: apps/backend/Dockerfile
+      target: dev
+    container_name: harbor-backend
+    restart: unless-stopped
+    env_file: .env.docker
+    volumes:
+      - ./apps/backend:/app/apps/backend
+      - ./packages:/app/packages
+      - /app/node_modules
+      - /app/apps/backend/node_modules
+    depends_on:
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.backend.rule=PathPrefix(`/auth`) || PathPrefix(`/organizations`) || PathPrefix(`/healthz`) || PathPrefix(`/db`) || PathPrefix(`/docs`)"
+      - "traefik.http.routers.backend.entrypoints=web"
+      - "traefik.http.services.backend.loadbalancer.server.port=3004"
+    networks:
+      - harbor
+
+  app:
+    build:
+      context: .
+      dockerfile: apps/app/Dockerfile
+      target: dev
+    container_name: harbor-app
+    restart: unless-stopped
+    env_file: .env.docker
+    volumes:
+      - ./apps/app:/app/apps/app
+      - ./packages:/app/packages
+      - /app/node_modules
+      - /app/apps/app/node_modules
+    depends_on:
+      - backend
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.app.rule=PathPrefix(`/`)"
+      - "traefik.http.routers.app.entrypoints=web"
+      - "traefik.http.routers.app.priority=1"
+      - "traefik.http.services.app.loadbalancer.server.port=3000"
+    networks:
+      - harbor
+
+volumes:
+  harbor_postgres_data:
+  harbor_valkey_data:
+
+networks:
+  harbor:
+    driver: bridge

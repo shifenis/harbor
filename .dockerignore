@@ -1,0 +1,31 @@
+# deps
+**/node_modules
+.pnpm-store
+
+# build outputs
+**/dist
+**/.next
+**/.output
+**/.nitro
+**/.tanstack
+**/build
+**/out
+
+# turbo / caches
+.turbo
+**/.turbo
+**/coverage
+
+# env & secrets
+**/.env
+**/.env.*
+!**/.env.example
+.env.docker
+
+# vcs / editor
+.git
+.vscode
+**/.DS_Store
+
+# docs / plans
+docs/superpowers
