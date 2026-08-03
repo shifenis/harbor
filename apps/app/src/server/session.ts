@@ -22,7 +22,7 @@ export type SessionState = "valid" | "expired" | "none";
 const getToken = async () => {
 	const { getRequestHeader } = await import("@tanstack/react-start/server");
 	const token = parseTokenFromCookie(getRequestHeader("cookie"));
-	if (!token) throw new Error("Unauthorized");
+	if (!token) throw new Error("Unauthorized", { cause: { status: 401 } });
 	return token;
 };
 
@@ -43,10 +43,10 @@ export const getMe = createServerFn().handler(async (): Promise<MeResponse> => {
 
 export const logout = createServerFn().handler(async (): Promise<void> => {
 	const token = await getToken();
-  await fetch(`${frontendEnv.CLIENT_SERVER_URL}/auth/logout`, {
-    method: "POST",
-    headers: { cookie: `${AUTH_COOKIE_NAME}=${token}` }
-  });
+	await fetch(`${frontendEnv.CLIENT_SERVER_URL}/auth/logout`, {
+		method: "POST",
+		headers: { cookie: `${AUTH_COOKIE_NAME}=${token}` }
+	});
 });
 
 export const isConsulee = createServerFn().handler(async (): Promise<boolean> => {

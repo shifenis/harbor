@@ -19,7 +19,20 @@ export const Route = createFileRoute("/_dashboard")({
 		}
 		await context.queryClient.ensureQueryData(meQuery());
 	},
-	component: DashboardHome
+	component: DashboardHome,
+	errorComponent: ({ error }) => {
+		if (error instanceof Error) {
+			return (
+				<div className="flex h-screen w-screen items-center justify-center">
+					<div className="flex flex-col items-center gap-4 rounded-lg border border-border bg-background p-8">
+						<h1 className="text-2xl font-bold">Errore</h1>
+						<p className="text-center text-sm text-muted-foreground">{error.message}</p>
+					</div>
+				</div>
+			);
+		}
+		return null;
+	}
 });
 
 function DashboardHome() {
@@ -28,7 +41,7 @@ function DashboardHome() {
 			<div className="flex h-screen overflow-hidden bg-background">
 				<Sidebar />
 				<div className="flex flex-1 flex-col overflow-hidden">
-          <Header />
+					<Header />
 					<main className="flex-1 overflow-y-auto px-8 py-6 bg-background">
 						<Outlet />
 					</main>
