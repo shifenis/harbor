@@ -1,11 +1,10 @@
 import { Dropdown } from "#/components/Dropdown";
-import { logout, useLogout } from "#/lib/queries/auth";
+import { useLogout } from "#/lib/queries/auth";
 import { useSideBar } from "#/lib/queries/providers/sidebar-provider";
 import { Settings01Icon } from "@animateicons/react/huge";
 import { cn, Logo } from "@repo/ui";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Link, useRouter, useNavigate, type LinkProps, type RegisteredRouter } from "@tanstack/react-router";
-import { LogOut, Settings, Users } from "lucide-react";
+import { Link, useNavigate, useRouter, type LinkProps, type RegisteredRouter } from "@tanstack/react-router";
+import { HomeIcon, LogOut, Settings, Users } from "lucide-react";
 import type { ComponentType } from "react";
 
 type SidebarElement = {
@@ -22,7 +21,7 @@ export const Sidebar = () => {
 		{
 			label: "Panoramica",
 			to: "/",
-			icon: Settings01Icon
+			icon: HomeIcon
 		},
 		{
 			label: "Clienti",

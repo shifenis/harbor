@@ -11,7 +11,6 @@ export const Route = createFileRoute("/_dashboard/clients/")({
 	component: RouteComponent,
 	beforeLoad: async ({ context }) => {
 		const session = await getMe();
-    console.log(`your type`, session)
 		assertSufficientRole(session.type, "consulee");
 		const response = await context.queryClient.ensureQueryData(organizationsQuery());
 		if (response.length === 0) {

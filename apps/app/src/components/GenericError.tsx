@@ -53,10 +53,10 @@ export function GenericError({
 								{title ?? "OOPS..."}
 							</h1>
 
-							<p className="mt-4 max-w-xl text-base leading-relaxed text-foreground">
+							<div className="mt-4 max-w-xl text-base leading-relaxed text-foreground">
 								{children ??
 									"Sembra che tu abbia trovato una pagina che non esiste o non hai accesso a questa risorsa."}
-							</p>
+							</div>
 						</div>
 					</div>
 
