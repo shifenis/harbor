@@ -1,12 +1,17 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Get,
   HttpCode,
   HttpStatus,
+  Logger,
+  Param,
   Post,
   Req,
   Res,
+  UploadedFile,
+  UseInterceptors,
 } from '@nestjs/common';
 import { type User } from 'better-auth';
 import type { Request, Response } from 'express';
@@ -15,9 +20,13 @@ import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { MeResponseDto, SignInEmailDto, SignInEmailResponseDto } from "./auth.dto";
 import { AUTH_COOKIE_NAME } from './constant';
 import { AuthService } from './services/auth.service';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { AVATAR_MAX_BYTES } from './services/avatar.util';
 
 @Controller('auth')
 export class AuthController {
+  private readonly logger = new Logger(AuthController.name);
+
   constructor(private readonly authService: AuthService) {}
 
   @Post('sign-in/email')
@@ -63,6 +72,37 @@ export class AuthController {
   @Authenticated()
   public async me(@CurrentUser() user: User): Promise<MeResponseDto> {
     return this.authService.me(user.id);
+  }
+
+  @Post('me/avatar')
+  @Authenticated()
+  @UseInterceptors(
+    FileInterceptor('file', { limits: { fileSize: AVATAR_MAX_BYTES } }),
+  )
+  public async updateAvatar(
+    @CurrentUser() user: User,
+    @UploadedFile() file?: Express.Multer.File,
+  ): Promise<MeResponseDto> {
+    if (!file) {
+      throw new BadRequestException('file is required');
+    }
+    return this.authService.updateAvatar(user.id, file);
+  }
+
+  @Get('avatar/:userId')
+  @Authenticated()
+  public async getAvatar(
+    @Param('userId') userId: string,
+    @Res() res: Response,
+  ): Promise<void> {
+    const { body, contentType } = await this.authService.getAvatar(userId);
+    res.setHeader('Content-Type', contentType);
+    res.setHeader('Cache-Control', 'private, max-age=3600');
+    body.on('error', (error) => {
+      this.logger.error('Error streaming avatar body', error);
+      res.destroy(error);
+    });
+    body.pipe(res);
   }
 
   @Get('jwks')

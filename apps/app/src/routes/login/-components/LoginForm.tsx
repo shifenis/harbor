@@ -77,7 +77,7 @@ export const LoginForm = () => {
 				{({ state, handleBlur, handleChange }) => (
 					<Field
 						label="Password"
-						type="password"
+            type="password"
 						placeholder="Super secure password"
 						error={getFieldError(state.meta.errors)}
 						value={state.value}

@@ -22,6 +22,10 @@ const server = {
   .transform((val) => val === "true"),
   BETTER_AUTH_URL: z.string().min(1, "BETTER_AUTH_URL is required"),
   BETTER_AUTH_SECRET: z.string().min(1, "BETTER_AUTH_SECRET is required"),
+  S3_ENDPOINT: z.string().min(1, "S3_ENDPOINT is required"),
+  S3_ACCESS_KEY: z.string().min(1, "S3_ACCESS_KEY is required"),
+  S3_SECRET_KEY: z.string().min(1, "S3_SECRET_KEY is required"),
+  S3_BUCKET: z.string().min(1).default("avatars"),
 } satisfies EnvShape;
 
 export const backendEnv = createEnv({

@@ -1,0 +1,2 @@
+ALTER TABLE "organization_invites" ALTER COLUMN "token_hash" DROP NOT NULL;--> statement-breakpoint
+ALTER TABLE "organization_invites" ADD CONSTRAINT "organization_invites_token_hash_key" UNIQUE("token_hash");

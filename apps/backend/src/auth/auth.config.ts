@@ -71,6 +71,13 @@ export const auth = betterAuth({
     deleteUser: {
       enabled: true,
     },
+    additionalFields: {
+      userType: {
+        type: ['consulee', 'client'],
+        required: false,
+        returned: true,
+      },
+    }
   },
   plugins: [
     bearer(),

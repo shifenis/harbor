@@ -40,6 +40,7 @@ export class OrganizationsController {
     return this.organizationsService.create(user.id, dto);
   }
 
+  // TODO: add pagination to this endpoint
   @Get()
   @ApiOperation({
     summary: 'Get all organizations',

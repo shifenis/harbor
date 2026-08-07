@@ -6,9 +6,10 @@ import { AUTH_INJECT_TOKEN } from './auth.type';
 import { KeysService } from './services/keys.service';
 import { JwtGuard } from './guards/jwt.guard';
 import { DatabaseModule } from '../database/database.module';
+import { StorageModule } from '../storage/storage.module';
 
 @Module({
-  imports: [DatabaseModule],
+  imports: [DatabaseModule, StorageModule],
   controllers: [AuthController],
   providers: [
     {

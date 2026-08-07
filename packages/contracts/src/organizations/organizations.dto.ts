@@ -46,7 +46,7 @@ export const organizationResponseSchema = z.object({
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
 });
-
+export type OrganizationResponseDto = z.infer<typeof organizationResponseSchema>;
 
 export const organizationMemberResponseSchema = z.object({
   userId: z.string(),
@@ -54,6 +54,7 @@ export const organizationMemberResponseSchema = z.object({
   role: organizationRoleSchema,
   createdAt: z.iso.datetime(),
 });
+export type OrganizationMemberResponseDto = z.infer<typeof organizationMemberResponseSchema>;
 
 export const findMembersResponseSchema = z.array(
   organizationMemberResponseSchema,

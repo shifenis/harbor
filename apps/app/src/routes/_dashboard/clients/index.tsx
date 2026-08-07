@@ -1,11 +1,20 @@
+import { DataTable } from "#/components/DataTable";
 import { GenericError } from "#/components/GenericError";
 import { organizationsQuery } from "#/lib/queries/organizations";
 import { assertSufficientRole, ForbiddenError } from "#/lib/utils/error";
 import { getMe } from "#/server/session";
 import { InfoIcon } from "@animateicons/react/lucide";
-import { Button } from "@repo/ui";
+import { Button, createTimeFormatter } from "@repo/ui";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, notFound } from "@tanstack/react-router";
+import {
+	createSortedRowModel,
+	rowSortingFeature,
+	sortFns,
+	tableFeatures,
+	useTable,
+	type ColumnDef
+} from "@tanstack/react-table";
 
 export const Route = createFileRoute("/_dashboard/clients/")({
 	component: RouteComponent,
@@ -16,6 +25,9 @@ export const Route = createFileRoute("/_dashboard/clients/")({
 		if (response.length === 0) {
 			throw notFound();
 		}
+		return {
+			clients: response
+		};
 	},
 	notFoundComponent: NotFoundComponent,
 	errorComponent: ({ error }) => {
@@ -32,19 +44,53 @@ export const Route = createFileRoute("/_dashboard/clients/")({
 		}
 
 		return <>Default error</>;
-	}
+	},
+	pendingComponent: () => (
+		<div className="flex h-full justify-center items-center">
+			<span className="text-muted-foreground">Caricamento clienti...</span>
+		</div>
+	)
 });
 
 function RouteComponent() {
 	const { data: clients } = useSuspenseQuery(organizationsQuery());
+	const features = tableFeatures({
+		sortFns,
+		rowSortingFeature,
+		sortedRowModel: createSortedRowModel()
+	});
 
-	return (
-		<ul>
-			{clients.map((client) => (
-				<li key={client.id}>{client.name}</li>
-			))}
-		</ul>
-	);
+	const dateFormatter = createTimeFormatter({
+		hour12: false,
+		showHour: false,
+		showMinute: false,
+		showSecond: false
+	});
+	const columns: Array<ColumnDef<typeof features, (typeof clients)[number]>> = [
+		{
+			accessorFn: (row) => row.name,
+			id: "name",
+			header: "Nome cliente"
+		},
+		{
+			accessorFn: (row) => row.slug,
+			id: "slug",
+			header: "Slug cliente"
+		},
+		{
+			accessorFn: (row) => dateFormatter.format(new Date(row.createdAt)),
+			id: "createdAt",
+			header: "Data creazione"
+		},
+		{
+			accessorFn: (row) => dateFormatter.format(new Date(row.updatedAt)),
+			id: "updatedAt",
+			header: "Ultimo aggiornamento"
+		}
+	];
+	const table = useTable({ columns, data: clients, features });
+
+	return <DataTable table={table} />;
 }
 
 function NotFoundComponent() {
@@ -57,7 +103,9 @@ function NotFoundComponent() {
 				</h2>
 				<div className="flex flex-col gap-6">
 					<span>Forse dovresti creare un nuovo cliente per iniziare a lavorare con Harbor!</span>
-					<Button size="md" className="flex self-center">Crea nuovo cliente</Button>
+					<Button size="md" className="flex self-center">
+						Crea nuovo cliente
+					</Button>
 				</div>
 			</div>
 		</div>

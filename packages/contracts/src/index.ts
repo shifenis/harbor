@@ -14,7 +14,6 @@
 //   LogoutResponse,
 // } from './auth.ts';
 
-
 // export type {
 //   IdParamDto,
 //   AddMemberDto,
@@ -26,7 +25,6 @@
 //   UpdateOrganizationDto,
 // } from './organizations/organizations.dto.ts';
 
-
 // export {
 //   idParamSchema,
 //   addMemberSchema,
@@ -37,6 +35,7 @@
 //   memberUserIdParamSchema,
 // } from './organizations/organizations.dto.ts';
 
-export * from './auth.ts';
-export * from './lib/zodConfig.ts';
-export * from './organizations/organizations.dto.ts';
+export * from "./auth.ts";
+export * from "./lib/zodConfig.ts";
+export * from "./organizations/organizations.dto.ts";
+export * from "./schema/invites/invites.schema.ts";

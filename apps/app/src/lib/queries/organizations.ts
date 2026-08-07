@@ -1,10 +1,11 @@
-import type { MeResponse } from "@repo/contracts";
+import { authFetch } from "#/server/utils.server";
+import type { OrganizationResponseDto } from "@repo/contracts";
 import { queryOptions } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
-import { authFetch } from "#/server/utils.server";
 
+// TODO: ADDS PAGINATION TO THIS QUERY
 const getOrganizations = createServerFn().handler(() =>
-	authFetch<MeResponse[]>("/organizations")
+	authFetch<OrganizationResponseDto[]>("/organizations")
 );
 
 export function organizationsQuery() {

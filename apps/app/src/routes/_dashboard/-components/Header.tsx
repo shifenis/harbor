@@ -1,7 +1,9 @@
+import { ImageProfile } from "#/components/ImageProfile";
 import { ThemeSwitcher } from "#/components/ThemeSwitcher";
 import { useSideBar } from "#/lib/queries/providers/sidebar-provider";
 import { Button, Expand } from "@repo/ui";
 import { HamburgerIcon } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 
 export const Header = () => {
 	const { toggle, isCollapsed } = useSideBar();
@@ -23,7 +25,7 @@ export const Header = () => {
 					aria-label="Comprimi sidebar"
 					onClick={toggle}
 				>
-          <Expand className={isCollapsed ? "" : "rotate-180"} />
+					<Expand className={isCollapsed ? "" : "rotate-180"} />
 				</Button>
 				<h1 className="text-[24px] font-semibold tracking-[-0.01em] text-text-primary">
 					{/* TODO: RETRIEVE THIS FROM ROUTE */}
@@ -47,11 +49,9 @@ export const Header = () => {
 						<path d="M221.8,175.94C216.25,166.38,208,139.33,208,104a80,80,0,1,0-160,0c0,35.34-8.26,62.38-13.81,71.94A16,16,0,0,0,48,200H88.81a40,40,0,0,0,78.38,0H208a16,16,0,0,0,13.8-24.06ZM128,216a24,24,0,0,1-22.62-16h45.24A24,24,0,0,1,128,216ZM48,184c7.7-13.24,16-43.92,16-80a64,64,0,1,1,128,0c0,36.05,8.28,66.73,16,80Z"></path>
 					</svg>
 				</button>
-				<img
-					src="https://picsum.photos/seed/harbor-user/64/64"
-					alt="Avatar utente"
-					className="ml-2 size-8 rounded-full object-cover"
-				/>
+				<Link to="/profile">
+					<ImageProfile />
+				</Link>
 			</div>
 		</header>
 	);

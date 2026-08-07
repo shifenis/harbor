@@ -8,6 +8,7 @@ import {
   jwks,
 } from './auth';
 import { organizations, organizationMembers } from './organization';
+import { organizationInvites } from './organization-invites';
 
 export const relations = defineRelations(
   {
@@ -19,6 +20,7 @@ export const relations = defineRelations(
     jwks,
     organizations,
     organizationMembers,
+    organizationInvites,
   },
   (r) => ({
     users: {
@@ -29,6 +31,7 @@ export const relations = defineRelations(
       sessions: r.many.sessions(),
       accounts: r.many.accounts(),
       organizationMemberships: r.many.organizationMembers(),
+      sentOrganizationInvites: r.many.organizationInvites(),
     },
     appUsers: {
       user: r.one.users({
@@ -50,6 +53,7 @@ export const relations = defineRelations(
     },
     organizations: {
       members: r.many.organizationMembers(),
+      invites: r.many.organizationInvites(),
     },
     organizationMembers: {
       organization: r.one.organizations({
@@ -58,6 +62,16 @@ export const relations = defineRelations(
       }),
       user: r.one.users({
         from: r.organizationMembers.userId,
+        to: r.users.id,
+      }),
+    },
+    organizationInvites: {
+      organization: r.one.organizations({
+        from: r.organizationInvites.organizationId,
+        to: r.organizations.id,
+      }),
+      invitedByUser: r.one.users({
+        from: r.organizationInvites.invitedByUserId,
         to: r.users.id,
       }),
     },

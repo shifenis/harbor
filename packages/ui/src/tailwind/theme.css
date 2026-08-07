@@ -62,7 +62,7 @@
 	--success: var(--green-600);
 	--success-foreground: var(--white);
 
-	--warning: var(--amber-700);
+	--warning: oklch(82% 0.189 84.429);
 	--warning-foreground: var(--white);
 
 	--error: var(--red-600);
@@ -72,13 +72,13 @@
 	--info-foreground: var(--white);
 
 	--radius: 0.25rem;
-  --text-md: 14px;
+	--text-md: 14px;
 }
 
 [data-theme="dark"] {
 	/* raw palette */
 	--white: #ffffff;
-  --surface: #2a322d;
+	--surface: #2a322d;
 
 	--stone-950: #101512;
 	--stone-900: #161b18;
@@ -197,4 +197,32 @@
 	--radius-3xl: calc(var(--radius) * 6); /* 24px */
 
 	--text-2sm: 12px;
+	--default-font-family:
+		ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue,
+		Vazirmatn, Arial, Noto Sans, sans-serif, Apple Color Emoji, Segoe UI Emoji, Segoe UI Symbol,
+		Noto Color Emoji;
+}
+
+/*
+ * react-aria "starter" button surface.
+ * Layered inset box-shadow che simula bordo + highlight superiore + gradiente/ombra inferiore.
+ * Tutti i colori derivano da --button-color (default: --primary) tramite oklch relative color,
+ * quindi si adatta automaticamente a qualsiasi token di variante passato.
+ */
+@layer components {
+	.btn-surface {
+		--button-color: var(--primary);
+		--button-highlight: color-mix(in srgb, var(--white) 45%, transparent);
+		--button-border: oklch(from var(--button-color) calc(l - 0.1) c h);
+		--button-shadow: oklch(from var(--button-color) calc(l - 0.18) c h);
+		--button-gradient: oklch(from var(--button-color) calc(l - 0.14) c h);
+
+		box-shadow:
+			inset 0 -1px 0 var(--button-shadow),
+			inset 0 0 0 1px var(--button-border),
+			inset 0 2px 0 var(--button-highlight),
+			inset 0 -8px 8px -2px var(--button-gradient);
+		transition-property: background, color, scale, box-shadow;
+		transition-duration: 0.2s;
+	}
 }

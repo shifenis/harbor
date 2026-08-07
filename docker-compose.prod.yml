@@ -51,6 +51,22 @@ services:
     networks:
       - harbor
 
+  minio:
+    image: minio/minio:latest
+    container_name: harbor-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    env_file: .env.docker
+    volumes:
+      - harbor_minio_data:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - harbor
+
   migrate:
     build:
       context: .
@@ -80,11 +96,13 @@ services:
         condition: service_healthy
       valkey:
         condition: service_healthy
+      minio:
+        condition: service_healthy
       migrate:
         condition: service_completed_successfully
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.backend.rule=Host(`${DOMAIN}`) && (PathPrefix(`/auth`) || PathPrefix(`/organizations`) || PathPrefix(`/healthz`) || PathPrefix(`/db`) || PathPrefix(`/docs`))"
+      - "traefik.http.routers.backend.rule=Host(`${DOMAIN}`) && PathPrefix(`/api`)"
       - "traefik.http.routers.backend.entrypoints=websecure"
       - "traefik.http.routers.backend.tls.certresolver=le"
       - "traefik.http.services.backend.loadbalancer.server.port=3004"
@@ -114,6 +132,7 @@ services:
 volumes:
   harbor_postgres_data:
   harbor_valkey_data:
+  harbor_minio_data:
   harbor_acme:
 
 networks:

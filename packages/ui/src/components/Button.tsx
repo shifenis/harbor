@@ -9,22 +9,30 @@ const MORPH_MS = 300;
 
 const button = tv({
 	base:
-		"relative inline-flex items-center justify-center gap-2 overflow-hidden whitespace-nowrap rounded-lg" +
+		"relative inline-flex items-center justify-center gap-1 overflow-hidden whitespace-nowrap rounded-lg" +
 		" " +
-		"font-medium transition-[border-radius] duration-300" +
+		"font-medium [will-change:scale] transition-all ease-in duration-150" +
 		" " +
 		"motion-reduce:transition-none" +
 		" " +
-		"active:translate-y-px disabled:pointer-events-none disabled:opacity-60 disabled:text-muted select-none",
+		"[&>svg]:size-4.5" +
+		" " +
+		"has-[>svg:only-child]:aspect-square has-[>svg:only-child]:p-0! has-[>svg:only-child]:rounded-full has-[>svg:only-child]:shrink-0" +
+		" " +
+		"active:scale-95 disabled:pointer-events-none disabled:opacity-60 disabled:text-muted select-none",
 	variants: {
 		color: {
 			primary:
-				"bg-primary text-primary-foreground hover:bg-primary-hover shadow-sm " +
+				"btn-surface [--button-color:var(--color-primary)] bg-primary text-primary-foreground hover:bg-primary-hover " +
 				"disabled:border disabled:border-strong disabled:shadow-none",
-			secondary: "border border-strong bg-secondary text-secondary-foreground hover:bg-muted",
-			ghost: "text-secondary hover:bg-muted hover:text-primary px-1! " + "disabled:hover:bg-transparent",
-			destructive: "bg-error text-white hover:brightness-95 shadow-sm",
-      link: "text-primary hover:text-primary-hover disabled:text-muted px-0!"
+			secondary:
+				"btn-surface [--button-color:var(--color-secondary)] bg-secondary text-secondary-foreground hover:brightness-110",
+			ghost: "text-secondary hover:bg-muted hover:text-primary px-1! disabled:hover:bg-transparent",
+			destructive:
+				"btn-surface [--button-color:var(--color-error)] bg-error text-error-foreground hover:brightness-105",
+			link: "text-primary hover:text-primary-hover disabled:text-muted px-0!",
+			warning:
+				"btn-surface [--button-color:var(--color-warning)] bg-warning text-warning-foreground hover:brightness-105"
 		},
 		size: {
 			sm: "h-9 px-3.5 text-2sm",
@@ -93,7 +101,7 @@ export const Button = ({
 
 		if (prevIsLoading.current === isLoading) return;
 		prevIsLoading.current = isLoading;
-    el.classList.add('mx-auto');
+		el.classList.add("mx-auto");
 
 		const current = el.getBoundingClientRect().width;
 		animRef.current?.cancel();

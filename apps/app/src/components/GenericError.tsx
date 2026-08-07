@@ -35,9 +35,7 @@ export function GenericError({
 	}, []);
 
 	return (
-		<div
-			className={cn("flex h-full w-full flex-col antialiased overflow-y-hidden", className)}
-		>
+		<div className={cn("flex h-full w-full flex-col antialiased overflow-y-hidden", className)}>
 			<div className="flex flex-1 flex-col justify-center px-6 py-12 sm:px-12 lg:px-24">
 				<div className="max-w-2xl">
 					<div className="text-[8rem] font-black leading-none tracking-tighter text-primary sm:text-[12rem] select-none">

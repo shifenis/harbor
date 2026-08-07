@@ -60,3 +60,37 @@ export function useLogout() {
 		}
 	});
 }
+
+async function uploadAvatar(file: File): Promise<void> {
+	const form = new FormData();
+	form.append("file", file);
+
+	const response = await fetch("/auth/me/avatar", {
+		method: "POST",
+		credentials: "include",
+		body: form
+	});
+
+	if (!response.ok) {
+		let message = "Caricamento immagine fallito";
+		try {
+			const error = await response.json();
+			if (error?.message) message = error.message;
+		} catch {
+			// risposta senza body JSON: mantieni il messaggio di default
+		}
+		throw new Error(message);
+	}
+}
+
+export function useUpdateAvatar() {
+	const queryClient = useQueryClient();
+
+	return useMutation({
+		mutationFn: uploadAvatar,
+		mutationKey: ["update-avatar"],
+		onSuccess: async () => {
+			await queryClient.invalidateQueries({ queryKey: meQuery().queryKey });
+		}
+	});
+}

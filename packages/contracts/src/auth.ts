@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { email, z } from "zod";
 
 export const signInEmailSchema = z.object({
 	email: z.email(),
@@ -7,16 +7,26 @@ export const signInEmailSchema = z.object({
 
 export type SignInEmailInput = z.infer<typeof signInEmailSchema>;
 
+export const signUpEmailSchema = z.object({
+	name: z.string().trim().min(1),
+	email: z.email(),
+	password: z.string().min(8)
+});
+
+export type SignUpEmailInput = z.infer<typeof signUpEmailSchema>;
+
 export const appUserTypeSchema = z.enum(["consulee", "client"]);
 
 export type AppUserType = z.infer<typeof appUserTypeSchema>;
 
 export const meResponseSchema = z.object({
 	id: z.string(),
-	name: z.string().nullable(),
-	type: appUserTypeSchema
+	name: z.string(),
+	type: appUserTypeSchema,
+  email: z.email(),
+  image: z.string().optional(),
+  emailVerified: z.boolean()
 });
-
 export type MeResponse = z.infer<typeof meResponseSchema>;
 
 export const sessionUserSchema = z.object({
