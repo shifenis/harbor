@@ -6,7 +6,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { and, eq, sql } from 'drizzle-orm';
+import { and, asc, eq, sql } from 'drizzle-orm';
 import { ObfuscatedLogger } from '../../common/loggers/obfuscated-logger.service';
 import { DATABASE } from '../database/provider';
 import { organizationMembers, organizations, users } from '../database/schema';
@@ -95,37 +95,57 @@ export class OrganizationsService {
   }
 
   public async findAllForUser(userId: string) {
-    const memberships = await this.db.query.organizationMembers.findMany({
-      where: {
-        userId,
-      },
-      with: {
-        organization: true,
-      },
-    });
-
-    return memberships
-      .filter((membership) => membership.organization !== null)
-      .sort((left, right) =>
-        (left.organization?.name ?? '').localeCompare(
-          right.organization?.name ?? '',
-        ),
+    const rows = await this.db
+      .select({
+        id: organizations.id,
+        name: organizations.name,
+        slug: organizations.slug,
+        // status: organizations.status,
+        createdAt: organizations.createdAt,
+        updatedAt: organizations.updatedAt,
+        role: organizationMembers.role,
+      })
+      .from(organizationMembers)
+      .innerJoin(
+        organizations,
+        eq(organizationMembers.organizationId, organizations.id),
       )
-      .map((membership) => ({
-        ...this.toOrganizationResponse(membership.organization!),
-        role: membership.role,
-      }));
+      .where(eq(organizationMembers.userId, userId))
+      .orderBy(asc(organizations.name))
+      .catch((error) => {
+        this.logger.error('Failed to fetch organizations for user', {
+          userId,
+          error,
+        });
+        throw error;
+      });
+
+    return rows.map((row) => ({
+      id: row.id,
+      name: row.name,
+      slug: row.slug,
+      // status: row.status,
+      createdAt: row.createdAt.toISOString(),
+      updatedAt: row.updatedAt.toISOString(),
+      role: row.role,
+    }));
   }
 
   public async findOne(lookup: OrgLookup, userId: string) {
-    const { organization } =
-      await this.organizationAccess.requireMinimumRole(lookup, userId, 'member');
+    const { organization } = await this.organizationAccess.requireMinimumRole(
+      lookup,
+      userId,
+      'member',
+    );
     return this.toOrganizationResponse(organization);
   }
 
   public async findMembers(lookup: OrgLookup, userId: string) {
-    const { organization } =
-      await this.organizationAccess.requireMinimumRole(lookup, userId, 'member');
+    const { organization } = await this.organizationAccess.requireMinimumRole(
+      lookup,
+      userId,
+      'member',
+    );
     const members = await this.db
       .select({
         userId: users.id,
@@ -145,8 +165,11 @@ export class OrganizationsService {
     userId: string,
     dto: UpdateOrganizationInput,
   ) {
-    const { organization } =
-      await this.organizationAccess.requireMinimumRole(lookup, userId, 'admin');
+    const { organization } = await this.organizationAccess.requireMinimumRole(
+      lookup,
+      userId,
+      'admin',
+    );
 
     const nextName = dto.name?.trim();
     const nextSlug = dto.slug ? this.buildSlug(dto.slug) : undefined;
@@ -180,8 +203,11 @@ export class OrganizationsService {
   }
 
   public async delete(lookup: OrgLookup, userId: string) {
-    const { organization } =
-      await this.organizationAccess.requireMinimumRole(lookup, userId, 'owner');
+    const { organization } = await this.organizationAccess.requireMinimumRole(
+      lookup,
+      userId,
+      'owner',
+    );
 
     const [deletedOrganization] = await this.db
       .delete(organizations)
@@ -200,8 +226,11 @@ export class OrganizationsService {
     actorId: string,
     dto: AddMemberInput,
   ) {
-    const { organization } =
-      await this.organizationAccess.requireMinimumRole(lookup, actorId, 'admin');
+    const { organization } = await this.organizationAccess.requireMinimumRole(
+      lookup,
+      actorId,
+      'admin',
+    );
 
     const userExists = await this.db.query.users.findFirst({
       where: {
@@ -264,7 +293,11 @@ export class OrganizationsService {
     targetUserId: string,
   ) {
     const { organization, membership: actorMembership } =
-      await this.organizationAccess.requireMinimumRole(lookup, actorId, 'admin');
+      await this.organizationAccess.requireMinimumRole(
+        lookup,
+        actorId,
+        'admin',
+      );
 
     const targetMembership = await this.db.query.organizationMembers.findFirst({
       where: {
@@ -304,8 +337,11 @@ export class OrganizationsService {
     targetUserId: string,
     role: OrganizationRole,
   ) {
-    const { organization } =
-      await this.organizationAccess.requireMinimumRole(lookup, actorId, 'admin');
+    const { organization } = await this.organizationAccess.requireMinimumRole(
+      lookup,
+      actorId,
+      'admin',
+    );
 
     const targetMembership = await this.db.query.organizationMembers.findFirst({
       where: {

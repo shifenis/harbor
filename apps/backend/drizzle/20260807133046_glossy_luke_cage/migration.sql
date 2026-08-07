@@ -1,0 +1,2 @@
+CREATE TYPE "organization_status" AS ENUM('active', 'inactive', 'suspended', 'deleted');--> statement-breakpoint
+ALTER TABLE "organizations" ADD COLUMN "status" "organization_status" DEFAULT 'active'::"organization_status" NOT NULL;

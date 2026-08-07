@@ -1,10 +1,12 @@
 import { DataTable } from "#/components/DataTable";
+import { Dropdown } from "#/components/Dropdown";
 import { GenericError } from "#/components/GenericError";
 import { organizationsQuery } from "#/lib/queries/organizations";
 import { assertSufficientRole, ForbiddenError } from "#/lib/utils/error";
 import { getMe } from "#/server/session";
+import { Settings01Icon } from "@animateicons/react/huge";
 import { InfoIcon } from "@animateicons/react/lucide";
-import { Button, createTimeFormatter } from "@repo/ui";
+import { Button, cn, createTimeFormatter } from "@repo/ui";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import {
@@ -15,6 +17,7 @@ import {
 	useTable,
 	type ColumnDef
 } from "@tanstack/react-table";
+import { Settings } from "lucide-react";
 
 export const Route = createFileRoute("/_dashboard/clients/")({
 	component: RouteComponent,
@@ -68,7 +71,7 @@ function RouteComponent() {
 	});
 	const columns: Array<ColumnDef<typeof features, (typeof clients)[number]>> = [
 		{
-			accessorFn: (row) => row.name,
+			accessorKey: "name",
 			id: "name",
 			header: "Nome cliente"
 		},
@@ -86,11 +89,55 @@ function RouteComponent() {
 			accessorFn: (row) => dateFormatter.format(new Date(row.updatedAt)),
 			id: "updatedAt",
 			header: "Ultimo aggiornamento"
+		},
+		{
+			id: "actions",
+			header: "Azioni",
+			cell: (context) => {
+				const client = context.row.original;
+				return (
+					<Dropdown.Root>
+						<Dropdown.Trigger asChild>
+							<button
+								type="button"
+								aria-label="Impostazioni"
+								className={cn(
+									"grid size-8 cursor-pointer place-items-center rounded-md text-foreground",
+									"outline-ring transition-colors duration-100 hover:bg-muted",
+									"focus-visible:outline-2 focus-visible:outline-offset-2",
+									"data-[state=open]:bg-muted"
+								)}
+							>
+								<Settings01Icon className="size-5" />
+							</button>
+						</Dropdown.Trigger>
+
+						<Dropdown.Popover>
+							<Dropdown.Menu>
+								<Dropdown.Item
+									className="bg-error/10 text-error! hover:bg-error/10! hover:brightness-125!"
+									icon={<Settings01Icon className="size-4.5" />}
+									label="Delete"
+									onSelect={() => console.log(`delete ${client.name}`)}
+								/>
+							</Dropdown.Menu>
+						</Dropdown.Popover>
+					</Dropdown.Root>
+				);
+			}
 		}
 	];
 	const table = useTable({ columns, data: clients, features });
 
-	return <DataTable table={table} />;
+	return (
+		<div className="flex flex-col w-full h-full gap-6">
+			<div className="flex flex-row items-center justify-between">
+				<h1>Clienti</h1>
+				<Button size="sm">Crea nuovo cliente</Button>
+			</div>
+			<DataTable table={table} />
+		</div>
+	);
 }
 
 function NotFoundComponent() {

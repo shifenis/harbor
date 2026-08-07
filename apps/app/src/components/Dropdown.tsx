@@ -169,7 +169,7 @@ const ItemAvatar = ({ src, alt }: { src: string; alt?: string }) => {
 
 const itemClasses = cn(
 	"group relative flex cursor-pointer items-center rounded-md px-2.5 py-2 text-sm font-semibold text-foreground-secondary",
-	"outline-hidden transition-colors duration-100",
+	"outline-hidden transition-all duration-150 ease-in-out",
 	"data-[highlighted]:bg-muted data-[highlighted]:text-foreground",
 	"data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
 );
@@ -177,7 +177,7 @@ const itemClasses = cn(
 type ItemContentProps = {
 	label?: string;
 	addon?: string;
-	icon?: ComponentType<{ className?: string }>;
+	icon?: React.ReactNode | ComponentType<{ className?: string }>;
 	avatarUrl?: string;
 	selectionIndicator?: SelectionIndicator;
 	hasSubmenu?: boolean;
@@ -204,7 +204,7 @@ const ItemContent = ({
 
 			{avatarUrl && <ItemAvatar src={avatarUrl} alt={label} />}
 
-			{Icon && <Icon className="mr-2 size-4 shrink-0 text-foreground-muted" />}
+			{Icon && (typeof Icon === "function" ? <Icon className="mr-2 size-4 shrink-0 text-foreground-muted" /> : Icon)}
 
 			<span className="grow truncate">{label ?? children}</span>
 
