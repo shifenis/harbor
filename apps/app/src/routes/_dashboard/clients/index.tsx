@@ -17,7 +17,7 @@ import {
 	useTable,
 	type ColumnDef
 } from "@tanstack/react-table";
-import { Settings } from "lucide-react";
+import { PencilIcon, Settings } from "lucide-react";
 
 export const Route = createFileRoute("/_dashboard/clients/")({
 	component: RouteComponent,
@@ -114,6 +114,12 @@ function RouteComponent() {
 
 						<Dropdown.Popover>
 							<Dropdown.Menu>
+								<Dropdown.Item
+									label="Modifica"
+									icon={<PencilIcon />}
+									onSelect={() => console.log(`edit ${client.name}`)}
+								/>
+								<Dropdown.Separator />
 								<Dropdown.Item
 									className="bg-error/10 text-error! hover:bg-error/10! hover:brightness-125! gap-2.5"
 									icon={<Settings01Icon className="size-4.5 text-error!" />}
