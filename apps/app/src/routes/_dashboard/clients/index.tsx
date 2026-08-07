@@ -115,8 +115,8 @@ function RouteComponent() {
 						<Dropdown.Popover>
 							<Dropdown.Menu>
 								<Dropdown.Item
-									className="bg-error/10 text-error! hover:bg-error/10! hover:brightness-125!"
-									icon={<Settings01Icon className="size-4.5" />}
+									className="bg-error/10 text-error! hover:bg-error/10! hover:brightness-125! gap-2.5"
+									icon={<Settings01Icon className="size-4.5 text-error!" />}
 									label="Delete"
 									onSelect={() => console.log(`delete ${client.name}`)}
 								/>
