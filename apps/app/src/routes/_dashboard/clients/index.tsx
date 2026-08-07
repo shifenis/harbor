@@ -1,10 +1,12 @@
 import { DataTable } from "#/components/DataTable";
+import { Dialog } from "#/components/Dialog";
 import { Dropdown } from "#/components/Dropdown";
 import { GenericError } from "#/components/GenericError";
 import { organizationsQuery } from "#/lib/queries/organizations";
 import { assertSufficientRole, ForbiddenError } from "#/lib/utils/error";
 import { getMe } from "#/server/session";
 import { Settings01Icon } from "@animateicons/react/huge";
+import { XIcon } from "@animateicons/react/lucide";
 import { InfoIcon } from "@animateicons/react/lucide";
 import { Button, cn, createTimeFormatter } from "@repo/ui";
 import { useSuspenseQuery } from "@tanstack/react-query";
@@ -17,7 +19,7 @@ import {
 	useTable,
 	type ColumnDef
 } from "@tanstack/react-table";
-import { PencilIcon, Settings } from "lucide-react";
+import { PencilIcon } from "lucide-react";
 
 export const Route = createFileRoute("/_dashboard/clients/")({
 	component: RouteComponent,
@@ -136,13 +138,30 @@ function RouteComponent() {
 	const table = useTable({ columns, data: clients, features });
 
 	return (
-		<div className="flex flex-col w-full h-full gap-6">
-			<div className="flex flex-row items-center justify-between">
-				<h1>Clienti</h1>
-				<Button size="sm">Crea nuovo cliente</Button>
+		<Dialog.Root>
+			<div className="flex flex-col w-full h-full gap-6">
+				<div className="flex flex-row items-center justify-between">
+					<h1>Clienti</h1>
+					<Dialog.Trigger asChild>
+						<Button size="sm" className="flex self-center">
+							Crea nuovo cliente
+						</Button>
+					</Dialog.Trigger>
+					<Dialog.Portal>
+						<Dialog.Overlay />
+						<Dialog.Content>
+							<Dialog.Title>Titolo Accessibile</Dialog.Title>
+							<Dialog.Close asChild>
+								<Button color="link">
+									<XIcon className="size-6" />
+								</Button>
+							</Dialog.Close>
+						</Dialog.Content>
+					</Dialog.Portal>
+				</div>
+				<DataTable table={table} />
 			</div>
-			<DataTable table={table} />
-		</div>
+		</Dialog.Root>
 	);
 }
 
