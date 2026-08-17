@@ -4,8 +4,6 @@ import {
   Inject,
   Injectable,
   InternalServerErrorException,
-  Logger,
-  NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
 import {
@@ -17,22 +15,14 @@ import {
 import { ObfuscatedLogger } from '../../../common/loggers/obfuscated-logger.service';
 
 import { User } from 'better-auth';
-import { eq } from 'drizzle-orm';
 import { type Request } from 'express';
 import { Readable } from 'node:stream';
-import { users } from '../../database/schema';
 import { DATABASE } from '../../database/provider';
 import { type AppDatabase } from '../../database/types';
 import type { AuthInstance } from '../auth.type';
 import { AUTH_INJECT_TOKEN } from '../auth.type';
 import { KeysService } from './keys.service';
-import { StorageService } from '../../storage/storage.service';
-import {
-  assertValidImageMime,
-  AVATAR_CONTENT_TYPE,
-  buildAvatarKey,
-  processAvatar,
-} from './avatar.util';
+import { AvatarService } from './avatar.service';
 
 type GetSessionOptions = NonNullable<
   Parameters<AuthInstance['api']['getSession']>[0]
@@ -47,7 +37,7 @@ export class AuthService {
     @Inject(AUTH_INJECT_TOKEN) private readonly authConfig: AuthInstance,
     @Inject(DATABASE) private readonly db: AppDatabase,
     private readonly keysService: KeysService,
-    private readonly storage: StorageService,
+    private readonly avatarService: AvatarService,
   ) {}
 
   public async signIn(body: SignInEmailInput, req: Request) {
@@ -242,93 +232,18 @@ export class AuthService {
     }
   }
 
-
   public async updateAvatar(
     userId: string,
     file: Express.Multer.File,
   ): Promise<MeResponse> {
-    assertValidImageMime(file.mimetype);
-
-    let existing: { image: string | null } | undefined;
-    try {
-      existing = await this.db.query.users.findFirst({
-        where: { id: userId },
-        columns: { image: true },
-      });
-    } catch (error) {
-      this.logger.error('Failed to read current avatar', error);
-      throw new InternalServerErrorException('Failed to update avatar');
-    }
-
-    let processed: Buffer;
-    try {
-      processed = await processAvatar(file.buffer);
-    } catch (error) {
-      this.logger.error('Failed to process avatar image', error);
-      throw new BadRequestException('Invalid or corrupted image file');
-    }
-
-    const key = buildAvatarKey(userId);
-
-    try {
-      await this.storage.putObject(key, processed, AVATAR_CONTENT_TYPE);
-    } catch (error) {
-      this.logger.error('Failed to upload avatar to storage', error);
-      throw new InternalServerErrorException('Failed to store avatar');
-    }
-
-    try {
-      await this.db
-        .update(users)
-        .set({ image: key })
-        .where(eq(users.id, userId));
-    } catch (error) {
-      this.logger.error('Failed to persist avatar key', error);
-      throw new InternalServerErrorException('Failed to update avatar');
-    }
-
-    if (existing?.image && existing.image !== key) {
-      await this.storage.deleteObject(existing.image);
-    }
-
+    await this.avatarService.replaceAvatar(userId, file);
     return this.me(userId);
   }
 
   public async getAvatar(
     userId: string,
   ): Promise<{ body: Readable; contentType: string }> {
-    let user: { image: string | null } | undefined;
-    try {
-      user = await this.db.query.users.findFirst({
-        where: { id: userId },
-        columns: { image: true },
-      });
-    } catch (error) {
-      this.logger.error('Failed to read avatar key', error);
-      throw new InternalServerErrorException('Failed to retrieve avatar');
-    }
-
-    if (!user?.image) {
-      throw new NotFoundException('Avatar not found');
-    }
-
-    try {
-      const object = await this.storage.getObject(user.image);
-      return {
-        body: object.body,
-        contentType: object.contentType ?? AVATAR_CONTENT_TYPE,
-      };
-    } catch (error) {
-      if ((error as { name?: string }).name === 'NoSuchKey') {
-        this.logger.error('Avatar key present in DB but missing in storage', {
-          userId,
-          key: user.image,
-        });
-        throw new NotFoundException('Avatar not found');
-      }
-      this.logger.error('Failed to fetch avatar from storage', error);
-      throw new InternalServerErrorException('Failed to retrieve avatar');
-    }
+    return this.avatarService.getAvatar(userId);
   }
 
   public async getJwks() {
@@ -371,5 +286,4 @@ export class AuthService {
       throw new InternalServerErrorException('Failed to get session');
     }
   }
-
 }
