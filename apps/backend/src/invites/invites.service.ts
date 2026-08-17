@@ -7,9 +7,12 @@ import {
 import { DATABASE } from '../database/provider';
 import { type AppDatabase } from '../database/types';
 import * as crypto from 'crypto';
-import { InviteDto, RegisterInviteDto, ValidateInviteDto } from './dtos/invite.dto';
+import {
+  InviteDto,
+  RegisterInviteDto,
+  ValidateInviteDto,
+} from './dtos/invite.dto';
 import { organizationInvites } from '../database/schema/organization-invites';
-import { organizationMembers } from '../database/schema/organization';
 import { AuthUser } from '../../common/decorators/current-user.decorator';
 import { OrganizationAccessService } from '../organizations/organization-access.service';
 import { AuthService } from '../auth/services/auth.service';
@@ -61,8 +64,8 @@ export class InvitesService {
     organizationId,
     id: invitedByUserId,
   }: InviteDto & Pick<AuthUser, 'id'>) {
-    await this.organizationAccess.requireMinimumRole(
-      { by: 'id', value: organizationId },
+    await this.organizationAccess.requireMinimumRoleById(
+      organizationId,
       invitedByUserId,
       'member',
     );
@@ -131,11 +134,12 @@ export class InvitesService {
 
     try {
       await this.db.transaction(async (tx) => {
-        await tx.insert(organizationMembers).values({
-          organizationId: invite.organizationId,
-          userId: user.user.id,
-          role: 'member',
-        });
+        await this.organizationAccess.addOrganizationMember(
+          invite.organizationId,
+          user.user.id,
+          'member',
+          tx,
+        );
 
         await tx
           .update(organizationInvites)
@@ -152,6 +156,7 @@ export class InvitesService {
         userId: user.user.id,
         error,
       });
+
       throw error;
     }
 
