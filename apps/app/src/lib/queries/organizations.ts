@@ -4,6 +4,7 @@ import {
 	type CreateOrganizationDto,
 	type OrganizationResponseDto
 } from "@repo/contracts";
+import { toast } from "@repo/ui";
 import { queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
 
@@ -67,10 +68,18 @@ export function useCreateOrganization() {
 			);
 			return { previous, tempId };
 		},
-		onError: (_error, _input, context) => {
+		onError: (error, _input, context) => {
 			if (context?.previous) {
 				queryClient.setQueryData(key, context.previous);
 			}
+			const message =
+				error instanceof Error && error.message
+					? error.message
+					: "Errore durante la creazione del cliente";
+			toast.error(message);
+		},
+		onSuccess: (created) => {
+			toast.success(`Cliente «${created.name}» creato`);
 		},
 		onSettled: async () => {
 			await queryClient.invalidateQueries({ queryKey: key });

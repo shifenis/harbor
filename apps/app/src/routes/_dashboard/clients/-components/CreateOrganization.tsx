@@ -27,7 +27,6 @@ const formSchema = z.object({
 });
 
 export function CreateOrganization({ open, onOpenChange }: CreateOrganizationProps) {
-	const [submitError, setSubmitError] = useState<string | null>(null);
 	const [confirmingClose, setConfirmingClose] = useState(false);
 	const { mutateAsync, isPending, reset: resetMutation } = useCreateOrganization();
 
@@ -40,17 +39,14 @@ export function CreateOrganization({ open, onOpenChange }: CreateOrganizationPro
 			onDynamic: formSchema
 		},
 		onSubmit: async ({ value }) => {
-			setSubmitError(null);
 			try {
 				await mutateAsync({
 					name: value.name,
 					slug: value.slug?.trim() ? value.slug.trim() : undefined
 				});
 				onOpenChange(false);
-			} catch (error) {
-				setSubmitError(
-					error instanceof Error ? error.message : "Errore durante la creazione del cliente"
-				);
+			} catch {
+				// Toast handled by useCreateOrganization onError.
 			}
 		}
 	});
@@ -62,7 +58,6 @@ export function CreateOrganization({ open, onOpenChange }: CreateOrganizationPro
 		if (open) return;
 		form.reset();
 		resetMutation();
-		setSubmitError(null);
 		setConfirmingClose(false);
 	}, [open, form, resetMutation]);
 
@@ -124,10 +119,6 @@ export function CreateOrganization({ open, onOpenChange }: CreateOrganizationPro
 								void form.handleSubmit();
 							}}
 						>
-							{submitError && (
-								<div className="rounded-md bg-red-50 p-3 text-sm text-red-800">{submitError}</div>
-							)}
-
 							<form.Field name="name">
 								{({ state, handleBlur, handleChange }) => (
 									<Field
