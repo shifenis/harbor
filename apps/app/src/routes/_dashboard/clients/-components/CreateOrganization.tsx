@@ -176,21 +176,34 @@ type AnimatedCloseButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & 
 
 function AnimatedCloseButton({ open, className, ...props }: AnimatedCloseButtonProps) {
 	const iconRef = useRef<XIconHandle | null>(null);
+	const mountedRef = useRef(true);
 	const [revealed, setRevealed] = useState(false);
+
+	useEffect(() => {
+		mountedRef.current = true;
+		return () => {
+			mountedRef.current = false;
+		};
+	}, []);
 
 	useEffect(() => {
 		if (!open) {
 			setRevealed(false);
 			return;
 		}
-		const handle = iconRef.current;
+		let cancelled = false;
 		const timer = window.setTimeout(() => {
+			if (cancelled || !mountedRef.current) return;
 			setRevealed(true);
-			iconRef.current?.startAnimation();
+			try {
+				iconRef.current?.startAnimation();
+			} catch {
+				// motion controls not ready — icon will still fade in via `revealed`.
+			}
 		}, OPEN_ANIMATION_DELAY_MS);
 		return () => {
+			cancelled = true;
 			window.clearTimeout(timer);
-			handle?.stopAnimation();
 		};
 	}, [open]);
 
