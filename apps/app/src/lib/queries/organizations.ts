@@ -68,7 +68,7 @@ export function useCreateOrganization() {
 			return { previous, tempId };
 		},
 		onError: (_error, _input, context) => {
-			if (context?.previous) {
+			if (context) {
 				queryClient.setQueryData(key, context.previous);
 			}
 		},
