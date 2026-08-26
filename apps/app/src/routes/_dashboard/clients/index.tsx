@@ -1,12 +1,10 @@
 import { DataTable } from "#/components/DataTable";
-import { Dialog } from "#/components/Dialog";
 import { Dropdown } from "#/components/Dropdown";
 import { GenericError } from "#/components/GenericError";
 import { organizationsQuery } from "#/lib/queries/organizations";
 import { assertSufficientRole, ForbiddenError } from "#/lib/utils/error";
 import { getMe } from "#/server/session";
 import { Settings01Icon } from "@animateicons/react/huge";
-import { XIcon } from "@animateicons/react/lucide";
 import { InfoIcon } from "@animateicons/react/lucide";
 import { Button, cn, createTimeFormatter } from "@repo/ui";
 import { useSuspenseQuery } from "@tanstack/react-query";
@@ -20,6 +18,8 @@ import {
 	type ColumnDef
 } from "@tanstack/react-table";
 import { PencilIcon } from "lucide-react";
+import { useState } from "react";
+import { CreateOrganization } from "./-components/CreateOrganization";
 
 export const Route = createFileRoute("/_dashboard/clients/")({
 	component: RouteComponent,
@@ -59,6 +59,7 @@ export const Route = createFileRoute("/_dashboard/clients/")({
 
 function RouteComponent() {
 	const { data: clients } = useSuspenseQuery(organizationsQuery());
+	const [isCreateOpen, setCreateOpen] = useState(false);
 	const features = tableFeatures({
 		sortFns,
 		rowSortingFeature,
@@ -138,34 +139,21 @@ function RouteComponent() {
 	const table = useTable({ columns, data: clients, features });
 
 	return (
-		<Dialog.Root>
-			<div className="flex flex-col w-full h-full gap-6">
-				<div className="flex flex-row items-center justify-between">
-					<h1>Clienti</h1>
-					<Dialog.Trigger asChild>
-						<Button size="sm" className="flex self-center">
-							Crea nuovo cliente
-						</Button>
-					</Dialog.Trigger>
-					<Dialog.Portal>
-						<Dialog.Overlay />
-						<Dialog.Content>
-							<Dialog.Title>Titolo Accessibile</Dialog.Title>
-							<Dialog.Close asChild>
-								<Button color="link">
-									<XIcon className="size-6" />
-								</Button>
-							</Dialog.Close>
-						</Dialog.Content>
-					</Dialog.Portal>
-				</div>
-				<DataTable table={table} />
+		<div className="flex flex-col w-full h-full gap-6">
+			<div className="flex flex-row items-center justify-between">
+				<h1>Clienti</h1>
+				<Button size="sm" className="flex self-center" onClick={() => setCreateOpen(true)}>
+					Crea nuovo cliente
+				</Button>
 			</div>
-		</Dialog.Root>
+			<DataTable table={table} />
+			<CreateOrganization open={isCreateOpen} onOpenChange={setCreateOpen} />
+		</div>
 	);
 }
 
 function NotFoundComponent() {
+	const [isCreateOpen, setCreateOpen] = useState(false);
 	return (
 		<div className="flex h-full justify-center items-center">
 			<div className="flex flex-col items-center gap-2">
@@ -175,11 +163,12 @@ function NotFoundComponent() {
 				</h2>
 				<div className="flex flex-col gap-6">
 					<span>Forse dovresti creare un nuovo cliente per iniziare a lavorare con Harbor!</span>
-					<Button size="md" className="flex self-center">
+					<Button size="md" className="flex self-center" onClick={() => setCreateOpen(true)}>
 						Crea nuovo cliente
 					</Button>
 				</div>
 			</div>
+			<CreateOrganization open={isCreateOpen} onOpenChange={setCreateOpen} />
 		</div>
 	);
 }
