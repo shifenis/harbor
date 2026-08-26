@@ -16,6 +16,13 @@ export const organizationRoleEnum = pgEnum('organization_role', [
   'client',
 ]);
 
+export const organizationStatusEnum = pgEnum('organization_status', [
+  'active',
+  'inactive',
+  'suspended',
+  'deleted',
+]);
+
 export const organizations = pgTable('organizations', {
   id: uuid('id').defaultRandom().primaryKey(),
   name: text('name').notNull(),
@@ -26,7 +33,10 @@ export const organizations = pgTable('organizations', {
   updatedAt: timestamp('updated_at', { withTimezone: true })
     .defaultNow()
     .notNull(),
+  status: organizationStatusEnum('status').notNull().default('active'),
 });
+
+// TODO: add projects table and relations
 
 export const organizationMembers = pgTable(
   'organization_members',

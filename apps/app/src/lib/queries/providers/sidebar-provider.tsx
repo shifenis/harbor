@@ -6,23 +6,30 @@ type SideBarProviderProps = {
 };
 
 const SideBarContext = createContext<SideBarProviderProps | undefined>(undefined);
-const STORAGE_KEY = "sidebar-collapsed";
+export const SIDEBAR_COOKIE = "sidebar-collapsed";
+const COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 365;
 
-export const SideBarProvider = ({ children }: { children: React.ReactNode }) => {
-	const [isCollapsed, setIsCollapsed] = useState(localStorage.getItem(STORAGE_KEY) === "true");
+export const SideBarProvider = ({
+	initialCollapsed = false,
+	children
+}: {
+	initialCollapsed?: boolean;
+	children: React.ReactNode;
+}) => {
+	const [isCollapsed, setIsCollapsed] = useState(initialCollapsed);
 
 	const toggle = () => {
 		setIsCollapsed((prev) => {
 			const newValue = !prev;
-			localStorage.setItem(STORAGE_KEY, newValue.toString());
+			if (typeof document !== "undefined") {
+				document.cookie = `${SIDEBAR_COOKIE}=${newValue}; path=/; max-age=${COOKIE_MAX_AGE_SECONDS}; samesite=lax`;
+			}
 			return newValue;
 		});
 	};
 
 	return (
-		<SideBarContext.Provider value={{ isCollapsed: isCollapsed, toggle }}>
-			{children}
-		</SideBarContext.Provider>
+		<SideBarContext.Provider value={{ isCollapsed, toggle }}>{children}</SideBarContext.Provider>
 	);
 };
 

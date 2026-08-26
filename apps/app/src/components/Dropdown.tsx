@@ -2,6 +2,7 @@ import { cn } from "@repo/ui";
 import { Check, ChevronRight, MoreVertical } from "lucide-react";
 import { DropdownMenu as RadixMenu } from "radix-ui";
 import type { ComponentPropsWithoutRef, ComponentType, ReactNode } from "react";
+import React from "react";
 
 /* -------------------------------------------------------------------------- */
 /*  Popover (surface)                                                          */
@@ -154,11 +155,7 @@ const ItemAvatar = ({ src, alt }: { src: string; alt?: string }) => {
 	const initial = (alt?.trim()?.[0] ?? "?").toUpperCase();
 	return (
 		<span className="mr-2 grid size-5 shrink-0 place-items-center overflow-hidden rounded-full bg-muted text-[10px] font-semibold text-foreground-secondary">
-			{src ? (
-				<img src={src} alt={alt ?? ""} className="size-full object-cover" />
-			) : (
-				initial
-			)}
+			{src ? <img src={src} alt={alt ?? ""} className="size-full object-cover" /> : initial}
 		</span>
 	);
 };
@@ -169,7 +166,7 @@ const ItemAvatar = ({ src, alt }: { src: string; alt?: string }) => {
 
 const itemClasses = cn(
 	"group relative flex cursor-pointer items-center rounded-md px-2.5 py-2 text-sm font-semibold text-foreground-secondary",
-	"outline-hidden transition-colors duration-100",
+	"outline-hidden transition-all duration-150 ease-in-out",
 	"data-[highlighted]:bg-muted data-[highlighted]:text-foreground",
 	"data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
 );
@@ -177,7 +174,7 @@ const itemClasses = cn(
 type ItemContentProps = {
 	label?: string;
 	addon?: string;
-	icon?: ComponentType<{ className?: string }>;
+	icon?: React.ReactElement<unknown>;
 	avatarUrl?: string;
 	selectionIndicator?: SelectionIndicator;
 	hasSubmenu?: boolean;
@@ -187,40 +184,36 @@ type ItemContentProps = {
 const ItemContent = ({
 	label,
 	addon,
-	icon: Icon,
+	icon,
 	avatarUrl,
 	selectionIndicator = "none",
 	hasSubmenu,
 	children
 }: ItemContentProps) => {
-	const showLeadingIndicator = selectionIndicator !== "none" && !avatarUrl && !Icon;
-	const showTrailingIndicator = selectionIndicator !== "none" && (!!avatarUrl || !!Icon);
+	const showLeadingIndicator = selectionIndicator !== "none" && !avatarUrl && !icon;
+	const showTrailingIndicator = selectionIndicator !== "none" && (!!avatarUrl || !!icon);
+
+	const Icon = React.cloneElement(icon ?? <></>, {
+		className: cn("mr-2 size-4 shrink-0 text-foreground-muted", (icon?.props as any)?.className)
+	});
 
 	return (
 		<>
-			{showLeadingIndicator && (
-				<IndicatorVisual variant={selectionIndicator} className="mr-2" />
-			)}
+			{showLeadingIndicator && <IndicatorVisual variant={selectionIndicator} className="mr-2" />}
 
 			{avatarUrl && <ItemAvatar src={avatarUrl} alt={label} />}
 
-			{Icon && <Icon className="mr-2 size-4 shrink-0 text-foreground-muted" />}
+			{icon && Icon}
 
 			<span className="grow truncate">{label ?? children}</span>
 
 			{addon && (
-				<span className="ml-3 shrink-0 text-2sm font-medium text-foreground-muted">
-					{addon}
-				</span>
+				<span className="ml-3 shrink-0 text-2sm font-medium text-foreground-muted">{addon}</span>
 			)}
 
-			{showTrailingIndicator && (
-				<IndicatorVisual variant={selectionIndicator} className="ml-2" />
-			)}
+			{showTrailingIndicator && <IndicatorVisual variant={selectionIndicator} className="ml-2" />}
 
-			{hasSubmenu && (
-				<ChevronRight className="ml-auto size-4 shrink-0 text-foreground-muted" />
-			)}
+			{hasSubmenu && <ChevronRight className="ml-auto size-4 shrink-0 text-foreground-muted" />}
 		</>
 	);
 };
@@ -318,13 +311,7 @@ const DropdownSeparator = ({ className, ...props }: SeparatorProps) => {
 type SubTriggerProps = BaseItemProps &
 	Omit<ComponentPropsWithoutRef<typeof RadixMenu.SubTrigger>, "children">;
 
-const DropdownSubTrigger = ({
-	label,
-	icon,
-	avatarUrl,
-	className,
-	...props
-}: SubTriggerProps) => {
+const DropdownSubTrigger = ({ label, icon, avatarUrl, className, ...props }: SubTriggerProps) => {
 	return (
 		<RadixMenu.SubTrigger className={cn(itemClasses, "pr-1.5", className)} {...props}>
 			<ItemContent label={label} icon={icon} avatarUrl={avatarUrl} hasSubmenu />

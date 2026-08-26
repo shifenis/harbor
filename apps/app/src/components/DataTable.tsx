@@ -4,16 +4,19 @@ import {
 	type TableFeatures,
 	type Table as TanStackTable
 } from "@tanstack/react-table";
+import { cn } from "@repo/ui";
 
 type DataTableProps<TFeatures extends TableFeatures, TData extends RowData> = {
 	table: TanStackTable<TFeatures, TData>;
+  className?: string;
 };
 
 export function DataTable<TFeatures extends TableFeatures, TData extends RowData>({
-	table
+	table,
+  className
 }: DataTableProps<TFeatures, TData>) {
 	return (
-		<div className="overflow-hidden rounded-xl border border-zinc-200 bg-white">
+		<div className={cn(`overflow-hidden rounded-xl border border-zinc-200 bg-white`, className)}>
 			<div className="overflow-x-auto">
 				<table className="w-full caption-bottom text-sm">
 					<thead className="border-b border-zinc-200 bg-zinc-50">

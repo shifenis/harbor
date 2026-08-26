@@ -61,10 +61,7 @@ export class OrganizationsController {
     @CurrentUser() user: User,
     @Param('slug') slug: string,
   ): Promise<OrganizationResponseDto> {
-    return this.organizationsService.findOne(
-      { by: 'slug', value: slug },
-      user.id,
-    );
+    return this.organizationsService.findOne(slug, user.id);
   }
 
   @Patch(':slug')
@@ -77,11 +74,7 @@ export class OrganizationsController {
     @Param('slug') slug: string,
     @Body() dto: UpdateOrganizationDto,
   ) {
-    return this.organizationsService.update(
-      { by: 'slug', value: slug },
-      user.id,
-      dto,
-    );
+    return this.organizationsService.update(slug, user.id, dto);
   }
 
   @Delete(':slug')
@@ -90,10 +83,7 @@ export class OrganizationsController {
     description: 'Delete organization by slug for the current user',
   })
   public async delete(@CurrentUser() user: User, @Param('slug') slug: string) {
-    return this.organizationsService.delete(
-      { by: 'slug', value: slug },
-      user.id,
-    );
+    return this.organizationsService.delete(slug, user.id);
   }
 
   @Get(':slug/members')
@@ -106,10 +96,7 @@ export class OrganizationsController {
     @CurrentUser() user: User,
     @Param('slug') slug: string,
   ): Promise<FindMembersResponseDto> {
-    const members = await this.organizationsService.findMembers(
-      { by: 'slug', value: slug },
-      user.id,
-    );
+    const members = await this.organizationsService.findMembers(slug, user.id);
     return members;
   }
 
@@ -124,11 +111,7 @@ export class OrganizationsController {
     @Param('slug') slug: string,
     @Body() dto: AddMemberDto,
   ) {
-    return this.organizationsService.addMember(
-      { by: 'slug', value: slug },
-      user.id,
-      dto,
-    );
+    return this.organizationsService.addMember(slug, user.id, dto);
   }
 
   @Delete(':slug/members/:userId')
@@ -142,7 +125,7 @@ export class OrganizationsController {
     @Param() params: MemberUserIdParamDto,
   ) {
     return this.organizationsService.removeMember(
-      { by: 'slug', value: params.slug },
+      params.slug,
       user.id,
       params.userId,
     );
@@ -160,7 +143,7 @@ export class OrganizationsController {
     @Body() dto: MemberRoleDto,
   ) {
     return this.organizationsService.updateMemberRole(
-      { by: 'slug', value: params.slug },
+      params.slug,
       user.id,
       params.userId,
       dto.role,

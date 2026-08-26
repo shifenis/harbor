@@ -30,7 +30,7 @@ const button = tv({
 			ghost: "text-secondary hover:bg-muted hover:text-primary px-1! disabled:hover:bg-transparent",
 			destructive:
 				"btn-surface [--button-color:var(--color-error)] bg-error text-error-foreground hover:brightness-105",
-			link: "text-primary hover:text-primary-hover disabled:text-muted px-0!",
+			link: "text-primary hover:text-primary-hover disabled:text-muted px-0! pointer-events-auto disabled:pointer-events-none cursor-pointer",
 			warning:
 				"btn-surface [--button-color:var(--color-warning)] bg-warning text-warning-foreground hover:brightness-105"
 		},

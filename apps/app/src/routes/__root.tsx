@@ -1,11 +1,12 @@
 import { GenericError } from "#/components/GenericError";
-import { ThemeProvider } from "#/lib/queries/providers/theme-provider";
+import { ThemeProvider, useTheme } from "#/lib/queries/providers/theme-provider";
 import { zodConfig } from "@repo/contracts";
 import { TanStackDevtools } from "@tanstack/react-devtools";
 import { HotkeysProvider } from "@tanstack/react-hotkeys";
 import type { QueryClient } from "@tanstack/react-query";
 import { HeadContent, Scripts, createRootRouteWithContext } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
+import { Toaster } from "@repo/ui";
 import TanStackQueryDevtools from "../integrations/tanstack-query/devtools";
 import appCss from "../styles.css?url";
 
@@ -50,7 +51,10 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 			</head>
 			<body className="font-sans antialiased wrap-anywhere selection:bg-[rgba(79,184,178,0.24)]">
 				<HotkeysProvider>
-					<ThemeProvider defaultTheme="light">{children}</ThemeProvider>
+					<ThemeProvider defaultTheme="light">
+						{children}
+						<ThemedToaster />
+					</ThemeProvider>
 				</HotkeysProvider>
 				<TanStackDevtools
 					config={{
@@ -68,4 +72,9 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 			</body>
 		</html>
 	);
+}
+
+function ThemedToaster() {
+	const { resolvedTheme } = useTheme();
+	return <Toaster theme={resolvedTheme} />;
 }

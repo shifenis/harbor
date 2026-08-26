@@ -201,6 +201,12 @@
 		ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue,
 		Vazirmatn, Arial, Noto Sans, sans-serif, Apple Color Emoji, Segoe UI Emoji, Segoe UI Symbol,
 		Noto Color Emoji;
+
+	/* Dialog motion */
+	--animate-dialog-enter: dialogEnter 180ms cubic-bezier(0.16, 1, 0.3, 1);
+	--animate-dialog-exit: dialogExit 130ms cubic-bezier(0.4, 0, 1, 1);
+	--animate-overlay-enter: overlayEnter 160ms cubic-bezier(0.16, 1, 0.3, 1);
+	--animate-overlay-exit: overlayExit 120ms cubic-bezier(0.4, 0, 1, 1);
 }
 
 /*
@@ -224,5 +230,45 @@
 			inset 0 -8px 8px -2px var(--button-gradient);
 		transition-property: background, color, scale, box-shadow;
 		transition-duration: 0.2s;
+	}
+}
+
+@keyframes dialogEnter {
+	from {
+		opacity: 0;
+		transform: translateY(6px) scale(0.985);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0) scale(1);
+	}
+}
+
+@keyframes dialogExit {
+	from {
+		opacity: 1;
+		transform: translateY(0) scale(1);
+	}
+	to {
+		opacity: 0;
+		transform: translateY(4px) scale(0.99);
+	}
+}
+
+@keyframes overlayEnter {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
+}
+
+@keyframes overlayExit {
+	from {
+		opacity: 1;
+	}
+	to {
+		opacity: 0;
 	}
 }

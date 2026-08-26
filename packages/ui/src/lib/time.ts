@@ -20,7 +20,7 @@ export const createTimeFormatter = ({
 	showMinute,
 	showSecond
 }: FormatterOptions) =>
-	new Intl.DateTimeFormat("en-US", {
+	new Intl.DateTimeFormat("it-IT", {
 		year: "numeric",
 		month: "short",
 		day: "numeric",

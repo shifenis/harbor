@@ -1,17 +1,16 @@
 import {
   BadRequestException,
   ConflictException,
-  ForbiddenException,
   Inject,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { and, eq, sql } from 'drizzle-orm';
+import { and, asc, eq, sql } from 'drizzle-orm';
+import { isUniqueViolation } from '../../common/utils/db-error';
 import { ObfuscatedLogger } from '../../common/loggers/obfuscated-logger.service';
 import { DATABASE } from '../database/provider';
 import { organizationMembers, organizations, users } from '../database/schema';
 import { OrganizationAccessService } from './organization-access.service';
-import type { OrgLookup } from './organization-access.service';
 
 import type { AppDatabase } from '../database/types';
 import type {
@@ -62,11 +61,12 @@ export class OrganizationsService {
           throw new BadRequestException('Failed to create organization');
         }
 
-        await tx.insert(organizationMembers).values({
-          organizationId: createdOrganization.id,
+        await this.organizationAccess.addOrganizationMember(
+          createdOrganization.id,
           userId,
-          role: 'owner',
-        });
+          'owner',
+          tx,
+        );
 
         return createdOrganization;
       });
@@ -86,7 +86,7 @@ export class OrganizationsService {
         throw error;
       }
 
-      if (this.isUniqueViolation(error)) {
+      if (isUniqueViolation(error)) {
         throw new ConflictException('Organization slug already exists');
       }
 
@@ -95,37 +95,59 @@ export class OrganizationsService {
   }
 
   public async findAllForUser(userId: string) {
-    const memberships = await this.db.query.organizationMembers.findMany({
-      where: {
-        userId,
-      },
-      with: {
-        organization: true,
-      },
-    });
-
-    return memberships
-      .filter((membership) => membership.organization !== null)
-      .sort((left, right) =>
-        (left.organization?.name ?? '').localeCompare(
-          right.organization?.name ?? '',
-        ),
+    const rows = await this.db
+      .select({
+        id: organizations.id,
+        name: organizations.name,
+        slug: organizations.slug,
+        // status: organizations.status,
+        createdAt: organizations.createdAt,
+        updatedAt: organizations.updatedAt,
+        role: organizationMembers.role,
+      })
+      .from(organizationMembers)
+      .innerJoin(
+        organizations,
+        eq(organizationMembers.organizationId, organizations.id),
       )
-      .map((membership) => ({
-        ...this.toOrganizationResponse(membership.organization!),
-        role: membership.role,
-      }));
+      .where(eq(organizationMembers.userId, userId))
+      .orderBy(asc(organizations.name))
+      .catch((error) => {
+        this.logger.error('Failed to fetch organizations for user', {
+          userId,
+          error,
+        });
+        throw error;
+      });
+
+    return rows.map((row) => ({
+      id: row.id,
+      name: row.name,
+      slug: row.slug,
+      // status: row.status,
+      createdAt: row.createdAt.toISOString(),
+      updatedAt: row.updatedAt.toISOString(),
+      role: row.role,
+    }));
   }
 
-  public async findOne(lookup: OrgLookup, userId: string) {
+  public async findOne(slug: string, userId: string) {
     const { organization } =
-      await this.organizationAccess.requireMinimumRole(lookup, userId, 'member');
+      await this.organizationAccess.requireMinimumRoleBySlug(
+        slug,
+        userId,
+        'member',
+      );
     return this.toOrganizationResponse(organization);
   }
 
-  public async findMembers(lookup: OrgLookup, userId: string) {
+  public async findMembers(slug: string, userId: string) {
     const { organization } =
-      await this.organizationAccess.requireMinimumRole(lookup, userId, 'member');
+      await this.organizationAccess.requireMinimumRoleBySlug(
+        slug,
+        userId,
+        'member',
+      );
     const members = await this.db
       .select({
         userId: users.id,
@@ -141,12 +163,16 @@ export class OrganizationsService {
   }
 
   public async update(
-    lookup: OrgLookup,
+    slug: string,
     userId: string,
     dto: UpdateOrganizationInput,
   ) {
     const { organization } =
-      await this.organizationAccess.requireMinimumRole(lookup, userId, 'admin');
+      await this.organizationAccess.requireMinimumRoleBySlug(
+        slug,
+        userId,
+        'admin',
+      );
 
     const nextName = dto.name?.trim();
     const nextSlug = dto.slug ? this.buildSlug(dto.slug) : undefined;
@@ -179,9 +205,13 @@ export class OrganizationsService {
     return updated;
   }
 
-  public async delete(lookup: OrgLookup, userId: string) {
+  public async delete(slug: string, userId: string) {
     const { organization } =
-      await this.organizationAccess.requireMinimumRole(lookup, userId, 'owner');
+      await this.organizationAccess.requireMinimumRoleBySlug(
+        slug,
+        userId,
+        'owner',
+      );
 
     const [deletedOrganization] = await this.db
       .delete(organizations)
@@ -195,13 +225,18 @@ export class OrganizationsService {
     return deletedOrganization;
   }
 
-  public async addMember(
-    lookup: OrgLookup,
-    actorId: string,
-    dto: AddMemberInput,
-  ) {
-    const { organization } =
-      await this.organizationAccess.requireMinimumRole(lookup, actorId, 'admin');
+  public async addMember(slug: string, actorId: string, dto: AddMemberInput) {
+    const { organization, membership: actorMembership } =
+      await this.organizationAccess.requireMinimumRoleBySlug(
+        slug,
+        actorId,
+        'admin',
+      );
+
+    this.organizationAccess.requireCanManageRole(
+      actorMembership.role,
+      dto.role,
+    );
 
     const userExists = await this.db.query.users.findFirst({
       where: {
@@ -216,55 +251,24 @@ export class OrganizationsService {
       throw new NotFoundException('User not found');
     }
 
-    const existingMember = await this.db.query.organizationMembers.findFirst({
-      where: {
-        organizationId: organization.id,
-        userId: dto.userId,
-      },
-      columns: {
-        userId: true,
-      },
-    });
-
-    if (existingMember) {
-      throw new ConflictException('User is already a member of organization');
-    }
-
-    try {
-      const [member] = await this.db
-        .insert(organizationMembers)
-        .values({
-          organizationId: organization.id,
-          userId: dto.userId,
-          role: dto.role,
-        })
-        .returning();
-
-      return member;
-    } catch (error) {
-      this.logger.error('Failed to add organization member', {
-        organizationId: organization.id,
-        actorId,
-        targetUserId: dto.userId,
-        role: dto.role,
-        error,
-      });
-
-      if (this.isUniqueViolation(error)) {
-        throw new ConflictException('User is already a member of organization');
-      }
-
-      throw error;
-    }
+    return this.organizationAccess.addOrganizationMember(
+      organization.id,
+      dto.userId,
+      dto.role,
+    );
   }
 
   public async removeMember(
-    lookup: OrgLookup,
+    slug: string,
     actorId: string,
     targetUserId: string,
   ) {
     const { organization, membership: actorMembership } =
-      await this.organizationAccess.requireMinimumRole(lookup, actorId, 'admin');
+      await this.organizationAccess.requireMinimumRoleBySlug(
+        slug,
+        actorId,
+        'admin',
+      );
 
     const targetMembership = await this.db.query.organizationMembers.findFirst({
       where: {
@@ -277,9 +281,10 @@ export class OrganizationsService {
       throw new NotFoundException('Organization member not found');
     }
 
-    if (targetMembership.role === 'owner' && actorMembership.role !== 'owner') {
-      throw new ForbiddenException('Only owner can remove an owner');
-    }
+    this.organizationAccess.requireCanManageRole(
+      actorMembership.role,
+      targetMembership.role,
+    );
 
     const [deletedMember] = await this.db
       .delete(organizationMembers)
@@ -299,13 +304,17 @@ export class OrganizationsService {
   }
 
   public async updateMemberRole(
-    lookup: OrgLookup,
+    slug: string,
     actorId: string,
     targetUserId: string,
     role: OrganizationRole,
   ) {
-    const { organization } =
-      await this.organizationAccess.requireMinimumRole(lookup, actorId, 'admin');
+    const { organization, membership: actorMembership } =
+      await this.organizationAccess.requireMinimumRoleBySlug(
+        slug,
+        actorId,
+        'admin',
+      );
 
     const targetMembership = await this.db.query.organizationMembers.findFirst({
       where: {
@@ -315,12 +324,19 @@ export class OrganizationsService {
       columns: {
         organizationId: true,
         userId: true,
+        role: true,
       },
     });
 
     if (!targetMembership) {
       throw new NotFoundException('Organization member not found');
     }
+
+    this.organizationAccess.requireCanManageRole(
+      actorMembership.role,
+      targetMembership.role,
+    );
+    this.organizationAccess.requireCanManageRole(actorMembership.role, role);
 
     const [updatedMember] = await this.db
       .update(organizationMembers)
@@ -356,19 +372,6 @@ export class OrganizationsService {
     }
 
     return slug;
-  }
-
-  private isUniqueViolation(error: unknown): boolean {
-    if (typeof error !== 'object' || error === null) {
-      return false;
-    }
-
-    if (!('code' in error)) {
-      return false;
-    }
-
-    const code = error.code;
-    return typeof code === 'string' && code === '23505';
   }
 
   private toOrganizationResponse = (organization: Organization) => ({
