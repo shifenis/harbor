@@ -1,7 +1,7 @@
 import { DataTable } from "#/components/DataTable";
 import { Dropdown } from "#/components/Dropdown";
 import { GenericError } from "#/components/GenericError";
-import { organizationsQuery } from "#/lib/queries/organizations";
+import { organizationsQuery, useDeleteOrganization } from "#/lib/queries/organizations";
 import { assertSufficientRole, ForbiddenError } from "#/lib/utils/error";
 import { getMe } from "#/server/session";
 import { Settings01Icon } from "@animateicons/react/huge";
@@ -59,6 +59,7 @@ export const Route = createFileRoute("/_dashboard/clients/")({
 
 function RouteComponent() {
 	const { data: clients } = useSuspenseQuery(organizationsQuery());
+	const { mutate: deleteOrganization } = useDeleteOrganization();
 	const [isCreateOpen, setCreateOpen] = useState(false);
 	const features = tableFeatures({
 		sortFns,
@@ -127,7 +128,7 @@ function RouteComponent() {
 									className="bg-error/10 text-error! hover:bg-error/10! hover:brightness-125! gap-2.5"
 									icon={<Settings01Icon className="size-4.5 text-error!" />}
 									label="Delete"
-									onSelect={() => console.log(`delete ${client.name}`)}
+									onSelect={() => deleteOrganization(client.slug)}
 								/>
 							</Dropdown.Menu>
 						</Dropdown.Popover>
