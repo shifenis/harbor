@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 
 type SideBarProviderProps = {
 	isCollapsed: boolean;
@@ -9,12 +9,19 @@ const SideBarContext = createContext<SideBarProviderProps | undefined>(undefined
 const STORAGE_KEY = "sidebar-collapsed";
 
 export const SideBarProvider = ({ children }: { children: React.ReactNode }) => {
-	const [isCollapsed, setIsCollapsed] = useState(localStorage.getItem(STORAGE_KEY) === "true");
+	const [isCollapsed, setIsCollapsed] = useState(false);
+
+	useEffect(() => {
+		if (typeof window === "undefined") return;
+		setIsCollapsed(window.localStorage.getItem(STORAGE_KEY) === "true");
+	}, []);
 
 	const toggle = () => {
 		setIsCollapsed((prev) => {
 			const newValue = !prev;
-			localStorage.setItem(STORAGE_KEY, newValue.toString());
+			if (typeof window !== "undefined") {
+				window.localStorage.setItem(STORAGE_KEY, newValue.toString());
+			}
 			return newValue;
 		});
 	};
