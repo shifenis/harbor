@@ -1,9 +1,22 @@
 import { meQuery } from "#/lib/queries/auth";
-import { SideBarProvider } from "#/lib/queries/providers/sidebar-provider";
+import { SideBarProvider, SIDEBAR_COOKIE } from "#/lib/queries/providers/sidebar-provider";
 import { getSessionState } from "#/server/session";
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+import { createServerFn } from "@tanstack/react-start";
 import { Header } from "./-components/Header";
 import { Sidebar } from "./-components/Sidebar";
+
+const getSidebarCollapsed = createServerFn().handler(async (): Promise<boolean> => {
+	const { getRequestHeader } = await import("@tanstack/react-start/server");
+	const cookieHeader = getRequestHeader("cookie");
+	if (!cookieHeader) return false;
+	for (const part of cookieHeader.split(/;\s*/)) {
+		const eq = part.indexOf("=");
+		if (eq === -1) continue;
+		if (part.slice(0, eq) === SIDEBAR_COOKIE) return part.slice(eq + 1) === "true";
+	}
+	return false;
+});
 
 export const Route = createFileRoute("/_dashboard")({
 	beforeLoad: async ({ context, location }) => {
@@ -18,6 +31,10 @@ export const Route = createFileRoute("/_dashboard")({
 			});
 		}
 		await context.queryClient.ensureQueryData(meQuery());
+	},
+	loader: async () => {
+		const sidebarCollapsed = await getSidebarCollapsed();
+		return { sidebarCollapsed };
 	},
 	component: DashboardHome,
 	errorComponent: ({ error }) => {
@@ -36,8 +53,9 @@ export const Route = createFileRoute("/_dashboard")({
 });
 
 function DashboardHome() {
+	const { sidebarCollapsed } = Route.useLoaderData();
 	return (
-		<SideBarProvider>
+		<SideBarProvider initialCollapsed={sidebarCollapsed}>
 			<div className="flex h-screen overflow-hidden bg-background">
 				<Sidebar />
 				<div className="flex flex-1 flex-col overflow-hidden">
