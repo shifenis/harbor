@@ -1,9 +1,9 @@
 import { Dialog } from "#/components/Dialog";
 import { useAppForm } from "#/lib/form";
-import { useCreateOrganization } from "#/lib/queries/organizations";
+import { deriveSlug, useCreateOrganization } from "#/lib/queries/organizations";
 import { XIcon, type XIconHandle } from "@animateicons/react/lucide";
 import { Button, Field, cn, getFieldError } from "@repo/ui";
-import { useStore } from "@tanstack/react-form";
+import { useSelector } from "@tanstack/react-form";
 import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
 
@@ -19,10 +19,9 @@ const formSchema = z.object({
 	slug: z
 		.string()
 		.trim()
-		.refine(
-			(v) => v === "" || /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v),
-			{ message: "Solo lettere minuscole, numeri e trattini (es. acme-spa)" }
-		)
+		.refine((v) => v === "" || /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v), {
+			message: "Solo lettere minuscole, numeri e trattini (es. acme-spa)"
+		})
 		.refine((v) => v === "" || v.length >= 2, { message: "Minimo 2 caratteri" })
 });
 
@@ -39,19 +38,15 @@ export function CreateOrganization({ open, onOpenChange }: CreateOrganizationPro
 			onDynamic: formSchema
 		},
 		onSubmit: async ({ value }) => {
-			try {
-				await mutateAsync({
-					name: value.name,
-					slug: value.slug?.trim() ? value.slug.trim() : undefined
-				});
-				onOpenChange(false);
-			} catch {
-				// Toast handled by useCreateOrganization onError.
-			}
+			await mutateAsync({
+				name: value.name,
+				slug: value.slug?.trim() ? value.slug.trim() : undefined
+			});
+			onOpenChange(false);
 		}
 	});
 
-	const values = useStore(form.store, (s) => s.values);
+	const values = useSelector(form.store, (s) => s.values);
 	const isDirty = values.name.trim().length > 0 || values.slug.trim().length > 0;
 
 	useEffect(() => {
@@ -82,6 +77,11 @@ export function CreateOrganization({ open, onOpenChange }: CreateOrganizationPro
 	const forceClose = () => {
 		setConfirmingClose(false);
 		onOpenChange(false);
+	};
+
+	const updateSlug = (name: string) => {
+		const slug = deriveSlug(name);
+		form.setFieldValue("slug", slug);
 	};
 
 	return (
@@ -128,7 +128,10 @@ export function CreateOrganization({ open, onOpenChange }: CreateOrganizationPro
 										error={getFieldError(state.meta.errors)}
 										value={state.value}
 										onBlur={handleBlur}
-										onChange={(e) => handleChange(e.target.value)}
+										onChange={(e) => {
+											handleChange(e.target.value);
+											updateSlug(e.target.value);
+										}}
 									/>
 								)}
 							</form.Field>
@@ -138,7 +141,6 @@ export function CreateOrganization({ open, onOpenChange }: CreateOrganizationPro
 									<Field
 										label="Slug"
 										placeholder="acme-spa"
-										hint="Opzionale — se vuoto, generato dal nome."
 										autoComplete="off"
 										error={getFieldError(state.meta.errors)}
 										value={state.value ?? ""}

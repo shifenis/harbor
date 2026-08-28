@@ -44,7 +44,7 @@ export function organizationsQuery() {
 	});
 }
 
-function deriveSlug(name: string): string {
+export const deriveSlug = (name: string): string => {
 	return name
 		.trim()
 		.toLowerCase()
@@ -52,7 +52,7 @@ function deriveSlug(name: string): string {
 		.replace(/[\u0300-\u036f]/g, "")
 		.replace(/[^a-z0-9]+/g, "-")
 		.replace(/^-+|-+$/g, "");
-}
+};
 
 type OrganizationListContext = {
 	previous: OrganizationResponseDto[] | undefined;
@@ -115,7 +115,7 @@ export function useCreateOrganization() {
 
 	return useMutation(
 		buildOrganizationMutationOptions<OrganizationResponseDto, CreateOrganizationDto>(queryClient, {
-			mutationFn: (input) => createOrganization({ data: input }),
+			mutationFn: (data) => createOrganization({ data }),
 			mutationKey: ["organizations", "create"],
 			applyOptimisticUpdate: (previous, input) => {
 				const now = new Date().toISOString();
