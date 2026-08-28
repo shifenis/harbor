@@ -23,6 +23,9 @@ import { CreateOrganization } from "./-components/CreateOrganization";
 
 export const Route = createFileRoute("/_dashboard/clients/")({
 	component: RouteComponent,
+	staticData: {
+		sectionTitle: "Clienti"
+	},
 	beforeLoad: async ({ context }) => {
 		const session = await getMe();
 		assertSufficientRole(session.type, "consulee");
@@ -141,12 +144,9 @@ function RouteComponent() {
 
 	return (
 		<div className="flex flex-col w-full h-full gap-6">
-			<div className="flex flex-row items-center justify-between">
-				<h1>Clienti</h1>
-				<Button size="sm" className="flex self-center" onClick={() => setCreateOpen(true)}>
-					Crea nuovo cliente
-				</Button>
-			</div>
+			<Button size="sm" className="flex self-end" onClick={() => setCreateOpen(true)}>
+				Crea nuovo cliente
+			</Button>
 			<DataTable table={table} />
 			<CreateOrganization open={isCreateOpen} onOpenChange={setCreateOpen} />
 		</div>

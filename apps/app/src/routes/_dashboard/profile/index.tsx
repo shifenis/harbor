@@ -8,6 +8,9 @@ import { UserInformationCard } from "./-components/UserInformation";
 
 export const Route = createFileRoute("/_dashboard/profile/")({
 	component: ProfileComponent,
+	staticData: {
+		sectionTitle: "Profilo"
+	},
 	beforeLoad: async () => {
 		const session = await getMe();
 		return { session };

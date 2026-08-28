@@ -1,5 +1,6 @@
 import { ImageProfile } from "#/components/ImageProfile";
 import { ThemeSwitcher } from "#/components/ThemeSwitcher";
+import { useCurrentSectionTitle } from "#/hooks";
 import { useSideBar } from "#/lib/queries/providers/sidebar-provider";
 import { Button, Expand } from "@repo/ui";
 import { HamburgerIcon } from "lucide-react";
@@ -7,6 +8,7 @@ import { Link } from "@tanstack/react-router";
 
 export const Header = () => {
 	const { toggle, isCollapsed } = useSideBar();
+	const sectionTitle = useCurrentSectionTitle();
 
 	return (
 		<header className="flex h-16 shrink-0 items-center justify-between border-b border-border bg-background-secondary px-6">
@@ -28,8 +30,7 @@ export const Header = () => {
 					<Expand className={isCollapsed ? "" : "rotate-180"} />
 				</Button>
 				<h1 className="text-[24px] font-semibold tracking-[-0.01em] text-text-primary">
-					{/* TODO: RETRIEVE THIS FROM ROUTE */}
-					Panoramica
+					{sectionTitle}
 				</h1>
 			</div>
 			<div className="flex items-center gap-2">
