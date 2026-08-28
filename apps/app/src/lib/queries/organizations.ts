@@ -11,6 +11,7 @@ import {
 	useQueryClient,
 	type MutationKey,
 	type QueryClient,
+	type QueryOptions,
 	type UseMutationOptions
 } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
@@ -19,6 +20,10 @@ import { createServerFn } from "@tanstack/react-start";
 const getOrganizations = createServerFn().handler(() =>
 	authFetch<OrganizationResponseDto[]>("/organizations")
 );
+
+const getOrganization = createServerFn()
+	.validator((slug: string): string => slug)
+	.handler(({ data }) => authFetch<OrganizationResponseDto>(`/organizations/${data}`));
 
 const createOrganization = createServerFn({ method: "POST" })
 	.validator((input: CreateOrganizationDto) => createOrganizationSchema.parse(input))
@@ -37,10 +42,23 @@ const deleteOrganization = createServerFn({ method: "POST" })
 		})
 	);
 
-export function organizationsQuery() {
+export function getOrganizationsQuery() {
 	return queryOptions({
 		queryKey: ["organizations"] as const,
-		queryFn: () => getOrganizations()
+		queryFn: () => getOrganizations(),
+		staleTime: 5 * 60_000
+	});
+}
+
+/**
+ * Dettaglio di una singola Organization. Usata dal TenantProvider per validare
+ * in background lo snapshot letto dal cookie senza dover scaricare la lista.
+ */
+export function getOrganizationQuery(slug: string) {
+	return queryOptions({
+		queryKey: ["organizations", slug] as const,
+		queryFn: () => getOrganization({ data: slug }),
+		staleTime: 5 * 60_000
 	});
 }
 
@@ -81,7 +99,7 @@ function buildOrganizationMutationOptions<TData, TVariables>(
 	queryClient: QueryClient,
 	config: OrganizationMutationConfig<TData, TVariables>
 ): UseMutationOptions<TData, Error, TVariables, OrganizationListContext> {
-	const key = organizationsQuery().queryKey;
+	const key = getOrganizationsQuery().queryKey;
 	return {
 		mutationFn: config.mutationFn,
 		mutationKey: config.mutationKey,

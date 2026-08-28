@@ -1,14 +1,13 @@
 import { DataTable } from "#/components/DataTable";
 import { Dropdown } from "#/components/Dropdown";
 import { GenericError } from "#/components/GenericError";
-import { organizationsQuery, useDeleteOrganization } from "#/lib/queries/organizations";
+import { getOrganizationsQuery, useDeleteOrganization } from "#/lib/queries/organizations";
 import { assertSufficientRole, ForbiddenError } from "#/lib/utils/error";
 import { getMe } from "#/server/session";
 import { Settings01Icon } from "@animateicons/react/huge";
-import { InfoIcon } from "@animateicons/react/lucide";
 import { Button, cn, createTimeFormatter } from "@repo/ui";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, notFound } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import {
 	createSortedRowModel,
 	rowSortingFeature,
@@ -20,24 +19,20 @@ import {
 import { PencilIcon } from "lucide-react";
 import { useState } from "react";
 import { CreateOrganization } from "./-components/CreateOrganization";
+import { EmptyClients } from "./-components/EmptyClients";
 
 export const Route = createFileRoute("/_dashboard/clients/")({
 	component: RouteComponent,
 	staticData: {
 		sectionTitle: "Clienti"
 	},
-	beforeLoad: async ({ context }) => {
+	beforeLoad: async () => {
 		const session = await getMe();
 		assertSufficientRole(session.type, "consulee");
-		const response = await context.queryClient.ensureQueryData(organizationsQuery());
-		if (response.length === 0) {
-			throw notFound();
-		}
-		return {
-			clients: response
-		};
 	},
-	notFoundComponent: NotFoundComponent,
+	loader: async ({ context }) => {
+		await context.queryClient.query({ ...getOrganizationsQuery(), staleTime: "static" });
+	},
 	errorComponent: ({ error }) => {
 		if (error instanceof ForbiddenError) {
 			return (
@@ -61,7 +56,7 @@ export const Route = createFileRoute("/_dashboard/clients/")({
 });
 
 function RouteComponent() {
-	const { data: clients } = useSuspenseQuery(organizationsQuery());
+	const { data: clients } = useSuspenseQuery(getOrganizationsQuery());
 	const { mutate: deleteOrganization } = useDeleteOrganization();
 	const [isCreateOpen, setCreateOpen] = useState(false);
 	const features = tableFeatures({
@@ -142,33 +137,18 @@ function RouteComponent() {
 	];
 	const table = useTable({ columns, data: clients, features });
 
+	// La lista vuota è uno stato di dominio valido, non un 404: vive qui dentro
+	// così che la create ottimistica lo faccia sparire senza ricaricare la pagina.
+	if (clients.length === 0) {
+		return <EmptyClients />;
+	}
+
 	return (
 		<div className="flex flex-col w-full h-full gap-6">
 			<Button size="sm" className="flex self-end" onClick={() => setCreateOpen(true)}>
 				Crea nuovo cliente
 			</Button>
 			<DataTable table={table} />
-			<CreateOrganization open={isCreateOpen} onOpenChange={setCreateOpen} />
-		</div>
-	);
-}
-
-function NotFoundComponent() {
-	const [isCreateOpen, setCreateOpen] = useState(false);
-	return (
-		<div className="flex h-full justify-center items-center">
-			<div className="flex flex-col items-center gap-2">
-				<InfoIcon className="text-primary" size={38} />
-				<h2 className="text-lg font-bold tracking-tight text-muted-foreground sm:text-2xl">
-					Ups, è così vuoto qui!
-				</h2>
-				<div className="flex flex-col gap-6">
-					<span>Forse dovresti creare un nuovo cliente per iniziare a lavorare con Harbor!</span>
-					<Button size="md" className="flex self-center" onClick={() => setCreateOpen(true)}>
-						Crea nuovo cliente
-					</Button>
-				</div>
-			</div>
 			<CreateOrganization open={isCreateOpen} onOpenChange={setCreateOpen} />
 		</div>
 	);

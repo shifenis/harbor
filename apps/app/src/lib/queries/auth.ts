@@ -1,6 +1,7 @@
 import type { SignInEmailInput, SignInEmailResponse } from "@repo/contracts";
 import { queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
+import { ACTIVE_TENANT_COOKIE } from "#/lib/queries/providers/tenant-provider";
 import { getMe } from "#/server/session";
 
 export function meQuery() {
@@ -54,6 +55,11 @@ export function useLogout() {
 		mutationFn: logout,
 		mutationKey: ["logout"],
 		onSuccess: async () => {
+			// Lo snapshot del tenant è legato all'utente: se resta, il prossimo login
+			// parte da un'Organization a cui il nuovo account può non avere accesso.
+			if (typeof document !== "undefined") {
+				document.cookie = `${ACTIVE_TENANT_COOKIE}=; path=/; max-age=0; samesite=lax`;
+			}
 			queryClient.removeQueries({ queryKey: meQuery().queryKey });
 			await queryClient.invalidateQueries({ queryKey: meQuery().queryKey });
 			await navigate({ to: "/login", replace: true });

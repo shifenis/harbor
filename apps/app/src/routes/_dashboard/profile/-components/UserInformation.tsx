@@ -1,12 +1,12 @@
 import { ImageProfile } from "#/components/ImageProfile";
 import { meQuery, useUpdateAvatar } from "#/lib/queries/auth";
-import { organizationsQuery } from "#/lib/queries/organizations";
+import { getOrganizationsQuery } from "#/lib/queries/organizations";
 import { Chip, Spinner } from "@repo/ui";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { useRef } from "react";
 
 const ClientCard = () => {
-	const { data: organizations, isLoading } = useQuery(organizationsQuery());
+	const { data: organizations, isLoading } = useQuery(getOrganizationsQuery());
 	if (isLoading) return <Spinner />;
 
 	return (
